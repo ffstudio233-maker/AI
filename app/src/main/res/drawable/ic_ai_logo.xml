@@ -1,0 +1,129 @@
+
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="512dp"
+    android:height="512dp"
+    android:viewportWidth="512"
+    android:viewportHeight="512">
+
+    <!-- Background -->
+    <path
+        android:fillColor="#06132D"
+        android:pathData="M70,0 L442,0 Q512,0 512,70 L512,442 Q512,512 442,512 L70,512 Q0,512 0,442 L0,70 Q0,0 70,0 Z"/>
+
+    <!-- Outer Neon Border -->
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="#00DFFF"
+        android:strokeWidth="7"
+        android:pathData="M70,10 L442,10 Q502,10 502,70 L502,442 Q502,502 442,502 L70,502 Q10,502 10,442 L10,70 Q10,10 70,10 Z"/>
+
+    <!-- Inner Glow Frame -->
+    <path
+        android:fillColor="#102B60"
+        android:pathData="M42,42 L470,42 L470,470 L42,470 Z"/>
+
+    <!-- Crown -->
+    <path
+        android:fillColor="#FFD85C"
+        android:pathData="M100,69 L119,103 L153,78 L184,105 L210,69 L202,124 L110,124 Z"/>
+
+    <path
+        android:fillColor="#FFF0A5"
+        android:pathData="M110,128 L204,128 L198,140 L116,140 Z"/>
+
+    <!-- L -->
+    <path
+        android:fillColor="#00DFFF"
+        android:pathData="M90,80 L108,80 L108,146 L145,146 L145,161 L90,161 Z"/>
+
+    <!-- S -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M225,92 Q204,92 204,112 Q204,130 230,136 Q246,140 246,148 Q246,156 229,156 Q213,156 201,149 L196,164 Q210,174 231,174 Q267,174 267,147 Q267,128 238,121 Q224,117 224,111 Q224,104 237,104 Q250,104 260,110 L266,95 Q248,88 225,92 Z"/>
+
+    <!-- Y -->
+    <path
+        android:fillColor="#00DFFF"
+        android:pathData="M278,91 L298,91 L318,119 L338,91 L359,91 L327,136 L327,174 L307,174 L307,136 Z"/>
+
+    <!-- T -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M365,91 L435,91 L435,108 L410,108 L410,174 L390,174 L390,108 L365,108 Z"/>
+
+    <!-- Robot Head Shadow -->
+    <path
+        android:fillColor="#00102D"
+        android:pathData="M113,237 Q113,196 157,196 L355,196 Q399,196 399,237 L399,365 Q399,410 355,410 L157,410 Q113,410 113,365 Z"/>
+
+    <!-- Left Ear -->
+    <path
+        android:fillColor="#087DDB"
+        android:pathData="M93,264 Q70,264 70,290 L70,330 Q70,356 96,356 L119,356 L119,264 Z"/>
+
+    <path
+        android:fillColor="#00DFFF"
+        android:pathData="M91,283 Q83,283 83,294 L83,326 Q83,338 96,338 L108,338 L108,283 Z"/>
+
+    <!-- Right Ear -->
+    <path
+        android:fillColor="#087DDB"
+        android:pathData="M419,264 Q442,264 442,290 L442,330 Q442,356 416,356 L393,356 L393,264 Z"/>
+
+    <path
+        android:fillColor="#00DFFF"
+        android:pathData="M421,283 Q429,283 429,294 L429,326 Q429,338 416,338 L404,338 L404,283 Z"/>
+
+    <!-- Robot Head -->
+    <path
+        android:fillColor="#DCEEFF"
+        android:pathData="M132,229 Q132,207 158,207 L354,207 Q380,207 380,229 L380,367 Q380,393 354,393 L158,393 Q132,393 132,367 Z"/>
+
+    <!-- Face Screen -->
+    <path
+        android:fillColor="#071A42"
+        android:pathData="M151,251 Q151,231 174,231 L338,231 Q361,231 361,251 L361,343 Q361,366 338,366 L174,366 Q151,366 151,343 Z"/>
+
+    <!-- Left Eye -->
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="#00E9FF"
+        android:strokeWidth="13"
+        android:strokeLineCap="round"
+        android:pathData="M192,297 Q211,267 231,297"/>
+
+    <!-- Right Eye -->
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="#00E9FF"
+        android:strokeWidth="13"
+        android:strokeLineCap="round"
+        android:pathData="M281,297 Q301,267 321,297"/>
+
+    <!-- Robot Smile -->
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="#00DFFF"
+        android:strokeWidth="12"
+        android:strokeLineCap="round"
+        android:pathData="M231,328 Q256,353 281,328"/>
+
+    <!-- AI Chest Badge -->
+    <path
+        android:fillColor="#087BDA"
+        android:pathData="M191,406 Q191,389 209,389 L303,389 Q321,389 321,406 L321,450 L191,450 Z"/>
+
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M218,414 L229,414 L245,440 L233,440 L230,434 L216,434 L213,440 L202,440 Z M220,426 L226,426 L223,420 Z"/>
+
+    <path
+        android:fillColor="#00E8FF"
+        android:pathData="M253,414 L264,414 L264,440 L253,440 Z M273,414 L284,414 L284,440 L273,440 Z"/>
+
+    <!-- Bottom Neon Accent -->
+    <path
+        android:fillColor="#00DFFF"
+        android:pathData="M105,465 L407,465 L385,474 L127,474 Z"/>
+
+</vector>

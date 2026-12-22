@@ -1,0 +1,103 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+
+    <!-- ১. আউটার সফট শ্যাডো (ড্রপ শ্যাডো ফিল) -->
+    <path
+        android:pathData="M26,10.5 L82,10.5 C92.5,10.5 100.5,18.5 100.5,29 L100.5,83.5 C100.5,94 92.5,102 82,102 L26,102 C15.5,102 7.5,94 7.5,83.5 L7.5,29 C7.5,18.5 15.5,10.5 26,10.5 Z"
+        android:fillColor="#1A000000" />
+
+    <!-- ২. ব্যাক প্লেট / মূল রাউন্ডেড নীল ফোল্ডার ব্যাক -->
+    <path
+        android:pathData="M26,8 L82,8 C92.2,8 100,15.8 100,26 L100,82 C100,92.2 92.2,100 82,100 L26,100 C15.8,100 8,92.2 8,82 L8,26 C8,15.8 15.8,8 26,8 Z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:startX="54"
+                android:startY="8"
+                android:endX="54"
+                android:endY="100"
+                android:type="linear">
+                <item android:offset="0.0" android:color="#62B6FF" />
+                <item android:offset="0.45" android:color="#368FE9" />
+                <item android:offset="1.0" android:color="#1E6BC4" />
+            </gradient>
+        </aapt:attr>
+    </path>
+
+    <!-- ৩. পেছনের প্রথম পেপার/ডকুমেন্ট শিট -->
+    <path
+        android:pathData="M24.5,17.5 L83.5,17.5 C89.6,17.5 94.5,22.4 94.5,28.5 L94.5,56 L13.5,56 L13.5,28.5 C13.5,22.4 18.4,17.5 24.5,17.5 Z"
+        android:strokeWidth="0.9"
+        android:strokeColor="#C6CDD6">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:startX="54"
+                android:startY="17.5"
+                android:endX="54"
+                android:endY="42"
+                android:type="linear">
+                <item android:offset="0.0" android:color="#FFFFFF" />
+                <item android:offset="1.0" android:color="#EEF2F6" />
+            </gradient>
+        </aapt:attr>
+    </path>
+
+    <!-- ৪. সামনের দ্বিতীয় পেপার/ডকুমেন্ট শিট (শ্যাডো বর্ডারসহ) -->
+    <path
+        android:pathData="M24.5,24.2 L83.5,24.2 C89.6,24.2 94.5,29.1 94.5,35.2 L94.5,62 L13.5,62 L13.5,35.2 C13.5,29.1 18.4,24.2 24.5,24.2 Z"
+        android:strokeWidth="1.0"
+        android:strokeColor="#B8C0CA">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:startX="54"
+                android:startY="24.2"
+                android:endX="54"
+                android:endY="48"
+                android:type="linear">
+                <item android:offset="0.0" android:color="#FFFFFF" />
+                <item android:offset="1.0" android:color="#E7ECF2" />
+            </gradient>
+        </aapt:attr>
+    </path>
+
+    <!-- ৫. কাগজের ওপর ফোল্ডার ট্যাবের ডিপ শ্যাডো (3D ডেপথের জন্য) -->
+    <path
+        android:pathData="M8,40.8 C8,34.3 13.1,30.2 19.6,30.2 L36.8,30.2 C40.8,30.2 42.9,32.2 44.9,35.3 C46.4,37.1 48,37.4 51,37.4 L80.5,37.4 C92.2,37.4 100,45.1 100,56.8 L100,82 C100,92.2 92.2,100 82,100 L26,100 C15.8,100 8,92.2 8,82 Z"
+        android:fillColor="#14539B" />
+
+    <!-- ৬. সামনের মূল ফোল্ডার ফ্রন্ট (স্মুথ নীল গ্রেডিয়েন্ট) -->
+    <path
+        android:pathData="M8,42.2 C8,35.7 13.1,31.6 19.6,31.6 L36.8,31.6 C40.8,31.6 42.9,33.6 44.9,36.7 C46.4,38.5 48,38.8 51,38.8 L80.5,38.8 C92.2,38.8 100,46.5 100,58.2 L100,82 C100,92.2 92.2,100 82,100 L26,100 C15.8,100 8,92.2 8,82 Z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:startX="54"
+                android:startY="31.6"
+                android:endX="54"
+                android:endY="100"
+                android:type="linear">
+                <item android:offset="0.0" android:color="#64B8FF" />
+                <item android:offset="0.35" android:color="#3D95F0" />
+                <item android:offset="1.0" android:color="#2375D2" />
+            </gradient>
+        </aapt:attr>
+    </path>
+
+    <!-- ৭. টপ-এজ গ্লসি রিম হাইলাইট (চিকচিকে ফিনিশিংয়ের জন্য) -->
+    <path
+        android:pathData="M9.1,42.2 C9.1,36.4 13.8,32.7 19.6,32.7 L36.8,32.7 C40.3,32.7 42.1,34.5 44.1,37.5 C45.8,39.5 47.6,39.9 51,39.9 L80.5,39.9 C91.5,39.9 98.9,47.1 98.9,58.2"
+        android:fillColor="#00000000"
+        android:strokeWidth="1.2"
+        android:strokeColor="#9AD2FF" />
+
+    <!-- ৮. নিচের কিনারের সূক্ষ্ম বর্ডার -->
+    <path
+        android:pathData="M26,8 L82,8 C92.2,8 100,15.8 100,26 L100,82 C100,92.2 92.2,100 82,100 L26,100 C15.8,100 8,92.2 8,82 L8,26 C8,15.8 15.8,8 26,8 Z"
+        android:fillColor="#00000000"
+        android:strokeWidth="0.9"
+        android:strokeColor="#1A62B5" />
+
+</vector>

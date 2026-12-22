@@ -1,0 +1,121 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:paddingHorizontal="12dp">
+
+    <!-- তারিখ হেডার (যেমন: Yesterday, Tue, Nov 17) -->
+    <LinearLayout
+        android:id="@+id/layoutDateHeader"
+        android:layout_width="match_parent"
+        android:layout_height="44dp"
+        android:layout_marginTop="8dp"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingHorizontal="8dp"
+        android:visibility="gone">
+
+        <TextView
+            android:id="@+id/tvDateHeader"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:text="Yesterday"
+            android:textColor="#444746"
+            android:textSize="14sp"
+            android:textStyle="bold" />
+
+        <ImageView
+            android:id="@+id/ivDateSelectAll"
+            android:layout_width="24dp"
+            android:layout_height="24dp"
+            android:src="@android:drawable/radiobutton_off_background"
+            app:tint="#5F6368" />
+    </LinearLayout>
+
+    <!-- ফাইল আইটেম কার্ড (সিলেক্ট হলে হালকা নীল #DCE3F5 হবে) -->
+    <com.google.android.material.card.MaterialCardView
+        android:id="@+id/cardFileItem"
+        android:layout_width="match_parent"
+        android:layout_height="68dp"
+        android:layout_marginVertical="3dp"
+        app:cardBackgroundColor="#FFFFFF"
+        app:cardCornerRadius="16dp"
+        app:cardElevation="0dp"
+        app:strokeWidth="0dp">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingHorizontal="10dp">
+
+            <!-- ফাইল থাম্বনেইল বা আইকন বক্স -->
+            <com.google.android.material.card.MaterialCardView
+                android:layout_width="48dp"
+                android:layout_height="48dp"
+                app:cardBackgroundColor="#F1F3F4"
+                app:cardCornerRadius="12dp"
+                app:cardElevation="0dp"
+                app:strokeWidth="0dp">
+
+                <ImageView
+                    android:id="@+id/ivFileThumb"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:scaleType="centerCrop"
+                    android:src="@android:drawable/ic_menu_agenda" />
+            </com.google.android.material.card.MaterialCardView>
+
+            <!-- ফাইলের নাম ও সাইজ/সময় -->
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginHorizontal="14dp"
+                android:layout_weight="1"
+                android:orientation="vertical">
+
+                <TextView
+                    android:id="@+id/tvFileName"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:ellipsize="end"
+                    android:maxLines="1"
+                    android:text="logic.html"
+                    android:textColor="#1F1F1F"
+                    android:textSize="15sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:id="@+id/tvFileMeta"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="2dp"
+                    android:text="89.79 kB • 12 hours ago"
+                    android:textColor="#5F6368"
+                    android:textSize="12sp" />
+            </LinearLayout>
+
+            <!-- সাধারণ অবস্থায় থ্রি-ডট বাটন, সিলেকশন মোডে চেকবক্স -->
+            <ImageView
+                android:id="@+id/ivItemMore"
+                android:layout_width="36dp"
+                android:layout_height="36dp"
+                android:padding="6dp"
+                android:src="@android:drawable/ic_menu_more"
+                app:tint="#444746" />
+
+            <ImageView
+                android:id="@+id/ivItemCheck"
+                android:layout_width="28dp"
+                android:layout_height="28dp"
+                android:padding="2dp"
+                android:src="@android:drawable/radiobutton_off_background"
+                android:visibility="gone" />
+        </LinearLayout>
+    </com.google.android.material.card.MaterialCardView>
+
+</LinearLayout>

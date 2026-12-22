@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="liya_accessibility_service_desc">Enables Liya Baby to perform full hands-free phone control on your behalf: tap buttons, scroll screens, type text, auto-send WhatsApp messages, toggle Quick Settings tiles (Wi-Fi, Data, Bluetooth, Location, Airplane Mode), lock screen, and take screenshots.</string>
+</resources>

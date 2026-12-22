@@ -1,0 +1,278 @@
+<?xml version="1.0" encoding="utf-8"?>
+<RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/rootInternalStorage"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="#F3F5F9">
+
+    <!-- কাস্টম ইমেজ / গ্রেডিয়েন্ট ব্যাকগ্রাউন্ড -->
+    <ImageView
+        android:id="@+id/ivStorageThemeBg"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:scaleType="centerCrop"
+        android:visibility="gone" />
+
+    <!-- ৩ডি গাছ ও প্রজাপতির এনিমেশন ক্যানভাস -->
+    <FrameLayout
+        android:id="@+id/layoutTheme3dOverlay"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:clickable="false"
+        android:focusable="false"
+        android:visibility="gone" />
+
+    <!-- ১. টপ হেডার -->
+    <RelativeLayout
+        android:id="@+id/topStorageHeader"
+        android:layout_width="match_parent"
+        android:layout_height="60dp"
+        android:background="#FFFFFF"
+        android:paddingHorizontal="10dp">
+
+        <!-- সাধারণ হেডার -->
+        <LinearLayout
+            android:id="@+id/layoutStorageNormalBar"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <ImageView
+                android:id="@+id/ivStorageBack"
+                android:layout_width="40dp"
+                android:layout_height="40dp"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:clickable="true"
+                android:focusable="true"
+                android:padding="8dp"
+                android:src="@drawable/ic_back_modern"
+                android:tint="#1F1F1F" />
+
+            <TextView
+                android:id="@+id/tvStorageTitle"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="8dp"
+                android:layout_weight="1"
+                android:ellipsize="end"
+                android:maxLines="1"
+                android:text="Internal storage"
+                android:textColor="#1F1F1F"
+                android:textSize="19sp"
+                android:textStyle="bold" />
+
+            <ImageView
+                android:id="@+id/ivStorageSearch"
+                android:layout_width="40dp"
+                android:layout_height="40dp"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:clickable="true"
+                android:focusable="true"
+                android:padding="8dp"
+                android:src="@drawable/ic_search_modern"
+                android:tint="#1F1F1F" />
+
+            <ImageView
+                android:id="@+id/ivStorageMore"
+                android:layout_width="40dp"
+                android:layout_height="40dp"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:clickable="true"
+                android:focusable="true"
+                android:padding="8dp"
+                android:src="@drawable/ic_more_vert"
+                android:tint="#1F1F1F" />
+        </LinearLayout>
+
+        <!-- সার্চ বার -->
+        <LinearLayout
+            android:id="@+id/layoutStorageSearchBar"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:background="#FFFFFF"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:visibility="gone">
+
+            <ImageView
+                android:id="@+id/ivCloseStorageSearch"
+                android:layout_width="40dp"
+                android:layout_height="40dp"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:clickable="true"
+                android:focusable="true"
+                android:padding="8dp"
+                android:src="@drawable/ic_back_modern"
+                android:tint="#1F1F1F" />
+
+            <EditText
+                android:id="@+id/etStorageSearch"
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_marginHorizontal="8dp"
+                android:layout_weight="1"
+                android:background="@null"
+                android:hint="Search folders or files..."
+                android:singleLine="true"
+                android:textColor="#1F1F1F"
+                android:textColorHint="#5F6368"
+                android:textSize="15sp" />
+
+            <ImageView
+                android:id="@+id/ivClearStorageSearch"
+                android:layout_width="40dp"
+                android:layout_height="40dp"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:clickable="true"
+                android:focusable="true"
+                android:padding="8dp"
+                android:src="@drawable/ic_close_modern"
+                android:tint="#5F6368" />
+        </LinearLayout>
+
+        <!-- মার্ক সিলেকশন বার -->
+        <LinearLayout
+            android:id="@+id/layoutStorageSelectionBar"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:background="#FFFFFF"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:visibility="gone">
+
+            <ImageView
+                android:id="@+id/ivCloseStorageSel"
+                android:layout_width="40dp"
+                android:layout_height="40dp"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:clickable="true"
+                android:focusable="true"
+                android:padding="8dp"
+                android:src="@drawable/ic_close_modern"
+                android:tint="#1F1F1F" />
+
+            <TextView
+                android:id="@+id/tvStorageSelCount"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="10dp"
+                android:layout_weight="1"
+                android:text="2 selected"
+                android:textColor="#1F1F1F"
+                android:textSize="17sp"
+                android:textStyle="bold" />
+
+            <ImageView
+                android:id="@+id/ivStorageSelQuickShare"
+                android:layout_width="40dp"
+                android:layout_height="40dp"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:clickable="true"
+                android:focusable="true"
+                android:padding="8dp"
+                android:src="@drawable/ic_share_modern"
+                android:tint="#1F1F1F" />
+
+            <ImageView
+                android:id="@+id/ivStorageSelDelete"
+                android:layout_width="40dp"
+                android:layout_height="40dp"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:clickable="true"
+                android:focusable="true"
+                android:padding="8dp"
+                android:src="@drawable/ic_delete_modern"
+                android:tint="#1F1F1F" />
+
+            <ImageView
+                android:id="@+id/ivStorageSelMore"
+                android:layout_width="40dp"
+                android:layout_height="40dp"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:clickable="true"
+                android:focusable="true"
+                android:padding="8dp"
+                android:src="@drawable/ic_more_vert"
+                android:tint="#1F1F1F" />
+        </LinearLayout>
+    </RelativeLayout>
+
+    <!-- ২. ব্রেডক্রাম্ব পাথ বার (Internal storage > DCIM > Camera) -->
+    <HorizontalScrollView
+        android:id="@+id/layoutBreadcrumbScroll"
+        android:layout_width="match_parent"
+        android:layout_height="40dp"
+        android:layout_below="@id/topStorageHeader"
+        android:background="#FFFFFF"
+        android:scrollbars="none">
+
+        <LinearLayout
+            android:id="@+id/layoutBreadcrumbBar"
+            android:layout_width="wrap_content"
+            android:layout_height="match_parent"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingHorizontal="16dp" />
+    </HorizontalScrollView>
+
+    <!-- ৩. এম্পটি স্টেট -->
+    <LinearLayout
+        android:id="@+id/layoutEmptyStorage"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_centerInParent="true"
+        android:gravity="center"
+        android:orientation="vertical"
+        android:padding="32dp"
+        android:visibility="gone">
+
+        <ImageView
+            android:layout_width="64dp"
+            android:layout_height="64dp"
+            android:src="@drawable/s_app" />
+
+        <TextView
+            android:id="@+id/tvEmptyStorageTitle"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:text="No items here"
+            android:textColor="#1F1F1F"
+            android:textSize="16sp"
+            android:textStyle="bold" />
+    </LinearLayout>
+
+    <!-- ৪. ফোল্ডার ও ফাইল লিস্ট -->
+    <androidx.recyclerview.widget.RecyclerView
+        android:id="@+id/recyclerStorage"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:layout_below="@id/layoutBreadcrumbScroll"
+        android:clipToPadding="false"
+        android:paddingHorizontal="12dp"
+        android:paddingTop="8dp"
+        android:paddingBottom="96dp" />
+
+    <!-- ৫. নিচে ডান পাশে New Folder FAB -->
+    <FrameLayout
+        android:id="@+id/fabNewFolder"
+        android:layout_width="56dp"
+        android:layout_height="56dp"
+        android:layout_alignParentEnd="true"
+        android:layout_alignParentBottom="true"
+        android:layout_margin="20dp"
+        android:background="#E8F2FF"
+        android:clickable="true"
+        android:elevation="6dp"
+        android:focusable="true">
+
+        <ImageView
+            android:id="@+id/ivFabFolderIcon"
+            android:layout_width="32dp"
+            android:layout_height="32dp"
+            android:layout_gravity="center"
+            android:src="@drawable/s_app" />
+    </FrameLayout>
+
+</RelativeLayout>

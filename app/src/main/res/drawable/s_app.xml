@@ -1,0 +1,132 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+
+    <!-- ১. ব্যাক ফোল্ডার / মূল নীল বডি (আপনার দেওয়া ফোল্ডার শেপের আদলে) -->
+    <path
+        android:pathData="M9.6,4.2H4.2C3.0,4.2 2.1,5.1 2.1,6.3V17.8C2.1,19.0 3.0,19.9 4.2,19.9H19.8C21.0,19.9 21.9,19.0 21.9,17.8V8.3C21.9,7.1 21.0,6.2 19.8,6.2H11.6L9.6,4.2Z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:startX="12"
+                android:startY="4.2"
+                android:endX="12"
+                android:endY="19.9"
+                android:type="linear">
+                <item android:offset="0.0" android:color="#5BB0FF" />
+                <item android:offset="0.5" android:color="#348CE8" />
+                <item android:offset="1.0" android:color="#1C68C0" />
+            </gradient>
+        </aapt:attr>
+    </path>
+
+    <!-- ২. পেছনের প্রথম সাদা পেপার লেয়ার -->
+    <path
+        android:pathData="M5.2,6.4H18.8C19.6,6.4 20.2,7.0 20.2,7.8V12.2H3.8V7.8C3.8,7.0 4.4,6.4 5.2,6.4Z"
+        android:strokeWidth="0.22"
+        android:strokeColor="#C4CBD4">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:startX="12"
+                android:startY="6.4"
+                android:endX="12"
+                android:endY="10.5"
+                android:type="linear">
+                <item android:offset="0.0" android:color="#FFFFFF" />
+                <item android:offset="1.0" android:color="#EDF1F6" />
+            </gradient>
+        </aapt:attr>
+    </path>
+
+    <!-- ৩. সামনের দ্বিতীয় সাদা পেপার লেয়ার -->
+    <path
+        android:pathData="M5.2,7.9H18.8C19.6,7.9 20.2,8.5 20.2,9.3V13.5H3.8V9.3C3.8,8.5 4.4,7.9 5.2,7.9Z"
+        android:strokeWidth="0.24"
+        android:strokeColor="#B4BCC6">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:startX="12"
+                android:startY="7.9"
+                android:endX="12"
+                android:endY="12.0"
+                android:type="linear">
+                <item android:offset="0.0" android:color="#FFFFFF" />
+                <item android:offset="1.0" android:color="#E5EBF2" />
+            </gradient>
+        </aapt:attr>
+    </path>
+
+    <!-- ৪. সামনের ফোল্ডার ফ্ল্যাপের নিচের শ্যাডো ডেপথ -->
+    <path
+        android:pathData="M9.6,9.2H4.2C3.0,9.2 2.1,10.1 2.1,11.3V17.9C2.1,19.1 3.0,20.0 4.2,20.0H19.8C21.0,20.0 21.9,19.1 21.9,17.9V12.5C21.9,11.3 21.0,10.4 19.8,10.4H11.6L9.6,9.2Z"
+        android:fillColor="#145096" />
+
+    <!-- ৫. সামনের মূল ফোল্ডার ফ্ল্যাপ (গ্লসি নীল গ্রেডিয়েন্ট) -->
+    <path
+        android:pathData="M9.6,9.5H4.2C3.0,9.5 2.1,10.4 2.1,11.6V17.8C2.1,19.0 3.0,19.9 4.2,19.9H19.8C21.0,19.9 21.9,19.0 21.9,17.8V12.6C21.9,11.4 21.0,10.5 19.8,10.5H11.6L9.6,9.5Z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:startX="12"
+                android:startY="9.5"
+                android:endX="12"
+                android:endY="19.9"
+                android:type="linear">
+                <item android:offset="0.0" android:color="#65B9FF" />
+                <item android:offset="0.4" android:color="#3A92EE" />
+                <item android:offset="1.0" android:color="#2172CE" />
+            </gradient>
+        </aapt:attr>
+    </path>
+
+    <!-- ৬. ফ্ল্যাপের ওপরের গ্লসি হাইলাইট লাইন -->
+    <path
+        android:pathData="M2.4,11.6C2.4,10.6 3.2,9.8 4.2,9.8H9.5L11.5,10.8H19.8C20.8,10.8 21.6,11.6 21.6,12.6"
+        android:fillColor="#00000000"
+        android:strokeWidth="0.28"
+        android:strokeColor="#9CD3FF" />
+
+    <!-- ========================================== -->
+    <!-- ৭. 3D 'S' অক্ষর (ফোল্ডারের সামনের অংশে) -->
+    <!-- ========================================== -->
+
+    <!-- ক) 'S' ড্রপ শ্যাডো -->
+    <group
+        android:translateX="0.35"
+        android:translateY="0.75">
+        <path
+            android:pathData="M13.6,13.2C13.4,12.6 12.8,12.4 12.0,12.4C11.1,12.4 10.6,12.8 10.6,13.3C10.6,13.9 11.2,14.1 12.2,14.4C13.9,14.8 14.9,15.4 14.9,16.9C14.9,18.4 13.6,19.3 11.8,19.3C10.1,19.3 8.9,18.5 8.8,17.2H10.3C10.5,17.8 11.1,18.1 11.9,18.1C12.8,18.1 13.4,17.7 13.4,17.1C13.4,16.5 12.8,16.2 11.7,16.0C10.1,15.6 9.1,15.0 9.1,13.5C9.1,12.1 10.3,11.2 12.0,11.2C13.6,11.2 14.7,11.9 14.9,13.2Z"
+            android:fillColor="#330A3568" />
+    </group>
+
+    <!-- খ) 'S' 3D ডেপথ / পুরুত্ব -->
+    <group
+        android:translateX="0.15"
+        android:translateY="0.4">
+        <path
+            android:pathData="M13.6,13.2C13.4,12.6 12.8,12.4 12.0,12.4C11.1,12.4 10.6,12.8 10.6,13.3C10.6,13.9 11.2,14.1 12.2,14.4C13.9,14.8 14.9,15.4 14.9,16.9C14.9,18.4 13.6,19.3 11.8,19.3C10.1,19.3 8.9,18.5 8.8,17.2H10.3C10.5,17.8 11.1,18.1 11.9,18.1C12.8,18.1 13.4,17.7 13.4,17.1C13.4,16.5 12.8,16.2 11.7,16.0C10.1,15.6 9.1,15.0 9.1,13.5C9.1,12.1 10.3,11.2 12.0,11.2C13.6,11.2 14.7,11.9 14.9,13.2Z"
+            android:fillColor="#15539C" />
+    </group>
+
+    <!-- গ) 'S' মূল গ্লসি লেয়ার -->
+    <path
+        android:pathData="M13.6,13.2C13.4,12.6 12.8,12.4 12.0,12.4C11.1,12.4 10.6,12.8 10.6,13.3C10.6,13.9 11.2,14.1 12.2,14.4C13.9,14.8 14.9,15.4 14.9,16.9C14.9,18.4 13.6,19.3 11.8,19.3C10.1,19.3 8.9,18.5 8.8,17.2H10.3C10.5,17.8 11.1,18.1 11.9,18.1C12.8,18.1 13.4,17.7 13.4,17.1C13.4,16.5 12.8,16.2 11.7,16.0C10.1,15.6 9.1,15.0 9.1,13.5C9.1,12.1 10.3,11.2 12.0,11.2C13.6,11.2 14.7,11.9 14.9,13.2Z"
+        android:strokeWidth="0.14"
+        android:strokeColor="#FFFFFF">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:startX="12"
+                android:startY="11.2"
+                android:endX="12"
+                android:endY="19.3"
+                android:type="linear">
+                <item android:offset="0.0" android:color="#FFFFFF" />
+                <item android:offset="0.6" android:color="#F2F7FF" />
+                <item android:offset="1.0" android:color="#CBE0FA" />
+            </gradient>
+        </aapt:attr>
+    </path>
+
+</vector>

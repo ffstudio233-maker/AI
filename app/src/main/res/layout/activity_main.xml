@@ -28,28 +28,30 @@
                 android:layout_height="wrap_content"
                 android:gravity="center_vertical"
                 android:orientation="horizontal"
-                android:paddingStart="16dp"
-                android:paddingEnd="16dp"
-                android:paddingTop="14dp"
+                android:paddingStart="10dp"
+                android:paddingEnd="10dp"
+                android:paddingTop="10dp"
                 android:paddingBottom="4dp">
 
                 <ImageButton
                     android:id="@+id/btnMenu"
-                    android:layout_width="38dp"
-                    android:layout_height="38dp"
+                    android:layout_width="48dp"
+                    android:layout_height="48dp"
                     android:background="@drawable/bg_mini_circle"
-                    android:padding="8dp"
+                    android:padding="10dp"
                     android:scaleType="fitCenter"
-                    android:src="@drawable/ic_menu" />
+                    android:src="@drawable/ic_menu"
+                    android:contentDescription="Menu" />
 
                 <TextView
                     android:id="@+id/tvState"
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
-                    android:layout_marginStart="12dp"
+                    android:layout_marginStart="8dp"
+                    android:layout_marginEnd="4dp"
                     android:layout_weight="1"
                     android:ellipsize="end"
-                    android:letterSpacing="0.06"
+                    android:letterSpacing="0.05"
                     android:singleLine="true"
                     android:text="LIYA BABY • READY"
                     android:textColor="#99FFFFFF"
@@ -58,40 +60,43 @@
 
                 <ImageButton
                     android:id="@+id/btnSayemInbox"
-                    android:layout_width="38dp"
-                    android:layout_height="38dp"
-                    android:layout_marginEnd="8dp"
+                    android:layout_width="48dp"
+                    android:layout_height="48dp"
+                    android:layout_marginEnd="4dp"
                     android:background="@drawable/bg_mini_circle"
-                    android:padding="9dp"
+                    android:padding="11dp"
                     android:scaleType="fitCenter"
                     android:src="@drawable/ic_inbox_pro"
-                    android:visibility="gone" />
+                    android:visibility="gone"
+                    android:contentDescription="Sayem inbox" />
 
                 <ImageButton
                     android:id="@+id/btnShareChat"
-                    android:layout_width="38dp"
-                    android:layout_height="38dp"
-                    android:layout_marginEnd="8dp"
+                    android:layout_width="48dp"
+                    android:layout_height="48dp"
+                    android:layout_marginEnd="4dp"
                     android:background="@drawable/bg_mini_circle"
-                    android:padding="9dp"
+                    android:padding="11dp"
                     android:scaleType="fitCenter"
                     android:src="@drawable/ic_share_pro"
-                    android:visibility="gone" />
+                    android:visibility="gone"
+                    android:contentDescription="Share chat" />
 
                 <ImageButton
                     android:id="@+id/btnNewChatTop"
-                    android:layout_width="38dp"
-                    android:layout_height="38dp"
-                    android:layout_marginEnd="8dp"
+                    android:layout_width="48dp"
+                    android:layout_height="48dp"
+                    android:layout_marginEnd="4dp"
                     android:background="@drawable/bg_mini_circle"
-                    android:padding="9dp"
+                    android:padding="11dp"
                     android:scaleType="fitCenter"
-                    android:src="@drawable/ic_new_chat" />
+                    android:src="@drawable/ic_new_chat"
+                    android:contentDescription="New chat top" />
 
                 <TextView
                     android:id="@+id/tvUserAvatarBtn"
-                    android:layout_width="36dp"
-                    android:layout_height="36dp"
+                    android:layout_width="48dp"
+                    android:layout_height="48dp"
                     android:background="@drawable/bg_mini_circle"
                     android:clickable="true"
                     android:focusable="true"
@@ -198,8 +203,8 @@
 
                 <ImageButton
                     android:id="@+id/btnScrollBottom"
-                    android:layout_width="38dp"
-                    android:layout_height="38dp"
+                    android:layout_width="48dp"
+                    android:layout_height="48dp"
                     android:layout_gravity="bottom|center_horizontal"
                     android:layout_marginBottom="10dp"
                     android:background="@drawable/bg_mini_circle"
@@ -207,7 +212,7 @@
                     android:padding="9dp"
                     android:scaleType="fitCenter"
                     android:src="@drawable/ic_arrow_down"
-                    android:visibility="gone" />
+                    android:visibility="gone"  android:contentDescription="Scroll bottom" />
             </FrameLayout>
 
             <!-- Quick Feature Bar -->
@@ -352,12 +357,12 @@
 
                 <ImageButton
                     android:id="@+id/btnAttach"
-                    android:layout_width="40dp"
-                    android:layout_height="40dp"
+                    android:layout_width="48dp"
+                    android:layout_height="48dp"
                     android:background="?attr/selectableItemBackgroundBorderless"
                     android:padding="9dp"
                     android:scaleType="fitCenter"
-                    android:src="@drawable/ic_plus" />
+                    android:src="@drawable/ic_plus"  android:contentDescription="Attach" />
 
                 <EditText
                     android:id="@+id/etPrompt"
@@ -381,12 +386,12 @@
 
                 <ImageButton
                     android:id="@+id/btnAction"
-                    android:layout_width="40dp"
-                    android:layout_height="40dp"
+                    android:layout_width="48dp"
+                    android:layout_height="48dp"
                     android:background="?attr/selectableItemBackgroundBorderless"
                     android:padding="9dp"
                     android:scaleType="fitCenter"
-                    android:src="@drawable/ic_waveform" />
+                    android:src="@drawable/ic_waveform"  android:contentDescription="Action" />
             </LinearLayout>
         </LinearLayout>
     </RelativeLayout>
@@ -428,7 +433,7 @@
                 <ImageView
                     android:layout_width="18dp"
                     android:layout_height="18dp"
-                    android:src="@drawable/ic_search" />
+                    android:src="@drawable/ic_search"  android:contentDescription="Search" />
 
                 <EditText
                     android:id="@+id/etDrawerSearch"
@@ -447,7 +452,7 @@
             <LinearLayout
                 android:id="@+id/btnDrawerMemory"
                 android:layout_width="match_parent"
-                android:layout_height="44dp"
+                android:layout_height="48dp"
                 android:layout_marginTop="12dp"
                 android:background="?attr/selectableItemBackground"
                 android:gravity="center_vertical"
@@ -457,7 +462,7 @@
                 <ImageView
                     android:layout_width="20dp"
                     android:layout_height="20dp"
-                    android:src="@drawable/ic_brain" />
+                    android:src="@drawable/ic_brain"  android:contentDescription="Brain" />
 
                 <TextView
                     android:layout_width="wrap_content"
@@ -471,7 +476,7 @@
             <LinearLayout
                 android:id="@+id/btnDrawerModel"
                 android:layout_width="match_parent"
-                android:layout_height="44dp"
+                android:layout_height="48dp"
                 android:background="?attr/selectableItemBackground"
                 android:gravity="center_vertical"
                 android:orientation="horizontal"
@@ -480,7 +485,7 @@
                 <ImageView
                     android:layout_width="20dp"
                     android:layout_height="20dp"
-                    android:src="@drawable/ic_sliders" />
+                    android:src="@drawable/ic_sliders"  android:contentDescription="Sliders" />
 
                 <TextView
                     android:id="@+id/tvDrawerModel"
@@ -522,7 +527,7 @@
                 <LinearLayout
                     android:id="@+id/btnDrawerNewChat"
                     android:layout_width="0dp"
-                    android:layout_height="46dp"
+                    android:layout_height="48dp"
                     android:layout_weight="1"
                     android:background="@drawable/bg_pill_btn"
                     android:gravity="center"
@@ -539,13 +544,13 @@
 
                 <ImageButton
                     android:id="@+id/btnDrawerSettings"
-                    android:layout_width="46dp"
-                    android:layout_height="46dp"
+                    android:layout_width="48dp"
+                    android:layout_height="48dp"
                     android:layout_marginStart="12dp"
                     android:background="@drawable/bg_mini_circle"
                     android:padding="11dp"
                     android:scaleType="fitCenter"
-                    android:src="@drawable/ic_settings" />
+                    android:src="@drawable/ic_settings"  android:contentDescription="Drawer settings" />
             </LinearLayout>
         </LinearLayout>
     </RelativeLayout>

@@ -1,10 +1,21 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <color name="colorPrimary">#FF5473C3</color>
-    <color name="colorPrimaryDark">#FF5473C3</color>
+    <color name="colorPrimaryDark">#FF3F599F</color>
     <color name="colorAccent">#FF5473C3</color>
     <color name="colorControlHighlight">#FFDAE2FF</color>
     <color name="colorControlNormal">#FF5473C3</color>
-    <color name="black">#FF000000</color>
-    <color name="white">#FFFFFFFF</color>
+
+    <!-- Centralized Lia-Baby 6-Theme Palette Defaults (Night) -->
+    <color name="lia_bg">#FF070B14</color>
+    <color name="lia_surface">#FF0E1626</color>
+    <color name="lia_surface_elevated">#FF162138</color>
+    <color name="lia_stroke">#FF253554</color>
+    <color name="lia_accent">#FF60A5FA</color>
+    <color name="lia_accent_secondary">#FF818CF8</color>
+    <color name="lia_text_primary">#FFF1F5F9</color>
+    <color name="lia_text_secondary">#FF94A3B8</color>
+    <color name="lia_danger">#FFF87171</color>
+    <color name="lia_success">#FF34D399</color>
+    <color name="lia_warning">#FFFBBF24</color>
 </resources>

@@ -59,7 +59,6 @@
     <uses-permission android:name="android.permission.REQUEST_DELETE_PACKAGES" />
     <uses-permission android:name="android.permission.RESTART_PACKAGES" />
     <uses-permission android:name="android.permission.MANAGE_DEVICE_POLICY_KEEP_UNINSTALLED_PACKAGES" />
-    <uses-permission android:name="com.android.permission.INSTALL_EXISTING_PACKAGES" />
     <uses-permission android:name="android.permission.FORCE_STOP_PACKAGES" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_CONDITIONS" />
     <uses-permission android:name="android.permission.ACCESS_WIFI_STATE" />
@@ -76,24 +75,18 @@
     <uses-permission android:name="android.permission.READ_SMS" />
     <uses-permission android:name="android.permission.SEND_SMS" />
     <uses-permission android:name="android.permission.ACCESS_NOTIFICATION_POLICY" />
-    <uses-permission android:name="com.android.alarm.permission.SET_ALARM" />
-
-    <uses-feature android:name="android.hardware.camera" android:required="false" />
-    <uses-feature android:name="android.hardware.telephony" android:required="false" />
-    <uses-feature android:name="android.hardware.microphone" android:required="false" />
 
     <application
         android:allowBackup="true"
-        android:dataExtractionRules="@xml/data_extraction_rules"
-        android:fullBackupContent="@xml/backup_rules"
         android:icon="@mipmap/ic_launcher"
-        android:label="@string/app_name"
         android:roundIcon="@mipmap/ic_launcher_round"
+        android:label="@string/app_name"
         android:largeHeap="true"
         android:requestLegacyExternalStorage="true"
         android:supportsRtl="true"
+        android:theme="@style/AppTheme"
         android:usesCleartextTraffic="true"
-        android:theme="@style/AppTheme">
+        tools:targetApi="34">
 
 <!-- Complete Merged <application> Components for AndroidManifest.xml (com.ai.app.my) -->
 <!-- Added: .LiyaAccessibilityService (all existing activities, services & receivers kept intact) -->
@@ -101,6 +94,7 @@
         <!-- Animated Splash Entry Point (Liya Baby) -->
         <activity
             android:name=".MainActivity"
+            android:configChanges="uiMode"
             android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
@@ -109,11 +103,13 @@
         </activity>
         <activity
             android:name=".AuthActivity"
+            android:configChanges="uiMode"
             android:exported="false" />
 
         <!-- Security Fix: exported="false" যাতে বাইরের অ্যাপ Auth/Lock বাইপাস করতে না পারে -->
         <activity
             android:name=".SplashActivity"
+            android:configChanges="uiMode"
             android:exported="false"
             android:launchMode="singleTop"
             android:windowSoftInputMode="adjustResize" />
@@ -133,102 +129,6 @@
                 android:resource="@xml/file_paths" />
         </provider>
 
-        <!-- Integrated NexFile File Manager, Media Player & Vault Activities -->
-        <activity
-            android:name=".NexFileHomeActivity"
-            android:exported="false"
-            android:launchMode="singleTop" />
-        <activity
-            android:name=".AppLockActivity"
-            android:exported="false" />
-        <activity
-            android:name=".DownloadsActivity"
-            android:exported="false" />
-        <activity
-            android:name=".AudioActivity"
-            android:exported="false" />
-        <activity
-            android:name=".AudioPlayerActivity"
-            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden"
-            android:exported="false" />
-        <activity
-            android:name=".VideosActivity"
-            android:exported="false" />
-        <activity
-            android:name=".VideoPlayerActivity"
-            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden"
-            android:supportsPictureInPicture="true"
-            android:exported="false" />
-        <activity
-            android:name=".ImagesActivity"
-            android:exported="false" />
-        <activity
-            android:name=".ImageViewerActivity"
-            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden"
-            android:exported="false" />
-        <activity
-            android:name=".InternalStorageActivity"
-            android:exported="false" />
-        <activity
-            android:name=".StarredActivity"
-            android:exported="false" />
-        <activity
-            android:name=".SafeFolderActivity"
-            android:exported="false" />
-        <activity
-            android:name=".RecentsActivity"
-            android:exported="false" />
-        <activity
-            android:name=".SearchActivity"
-            android:exported="false" />
-        <activity
-            android:name=".PdfViewerActivity"
-            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden"
-            android:exported="false" />
-        <activity
-            android:name=".CodeEditorActivity"
-            android:exported="false" />
-        <activity
-            android:name=".HtmlViewerActivity"
-            android:exported="false" />
-        <activity
-            android:name=".ExtraActivity"
-            android:exported="false" />
-        <activity
-            android:name=".SendShareActivity"
-            android:exported="false" />
-        <!-- নোট: এটি শুধু অ্যাপের ভেতরের ফাইল রিসিভ স্ক্রিন হলে false রাখুন;
-             অন্য অ্যাপ থেকে Android Share Sheet দিয়ে রিসিভ করতে চাইলে exported="true" এবং ACTION_SEND ফিল্টার যোগ করুন -->
-        <activity
-            android:name=".ReceiveShareActivity"
-            android:exported="false" />
-
-        <!-- Media Playback Services & Receivers -->
-        <service
-            android:name=".MusicService"
-            android:exported="false"
-            android:foregroundServiceType="mediaPlayback" />
-        <service
-            android:name=".Music2Service"
-            android:exported="false"
-            android:foregroundServiceType="mediaPlayback" />
-        <service
-            android:name=".VideoMusicService"
-            android:exported="false"
-            android:foregroundServiceType="mediaPlayback" />
-
-        <receiver
-            android:name=".AudioNotificationReceiver"
-            android:exported="false" />
-        <receiver
-            android:name=".NexFileCommandReceiver"
-            android:enabled="true"
-            android:exported="false">
-            <intent-filter>
-                <action android:name="com.ai.app.my.ACTION_LIYA_COMMAND" />
-            </intent-filter>
-        </receiver>
-
         <service
             android:name=".LiyaNotificationListenerService"
             android:label="Liya Baby Notification Reader"
@@ -239,20 +139,7 @@
             </intent-filter>
         </service>
 
-        <service
-            android:name=".NexFileAccessibilityService"
-            android:label="Liya NexFile Accessibility"
-            android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE"
-            android:exported="true">
-            <intent-filter>
-                <action android:name="android.accessibilityservice.AccessibilityService" />
-            </intent-filter>
-            <meta-data
-                android:name="android.accessibilityservice"
-                android:resource="@xml/accessibility_service_config" />
-        </service>
-
-        <!-- NEW: Full Real Phone Control Accessibility Service for Liya Baby -->
+        <!-- Full Real Phone Control Accessibility Service for Liya Baby -->
         <service
             android:name=".LiyaAccessibilityService"
             android:label="Liya Baby Full Control"
@@ -265,7 +152,6 @@
                 android:name="android.accessibilityservice"
                 android:resource="@xml/liya_accessibility_config" />
         </service>
-
 
     </application>
 </manifest>

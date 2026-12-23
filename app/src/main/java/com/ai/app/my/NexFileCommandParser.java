@@ -20,8 +20,8 @@ import java.util.regex.Pattern;
 
 public class NexFileCommandParser {
 
-    public static final String NEXFILE_PACKAGE = "com.ai.app.my";
-    public static final String NEXFILE_MAIN_ACTIVITY = "com.ai.app.my.NexFileHomeActivity";
+    public static final String NEXFILE_PACKAGE = "com.nexfile.app";
+    public static final String NEXFILE_MAIN_ACTIVITY = "com.nexfile.app.NexFileHomeActivity";
     public static final String ACTION_LIYA_COMMAND = "com.ai.app.my.ACTION_LIYA_COMMAND";
     public static final String ACTION_SCREEN_RESULT = "com.ai.app.my.ACTION_NEXFILE_SCREEN_RESULT";
     public static final String OWNER_TOKEN = "LIYA_SAYEM_6T9_BRIDGE_V1";
@@ -535,19 +535,18 @@ public class NexFileCommandParser {
 
     public static boolean dispatchCommand(final Context context, final ParsedCommand cmd, final String ownerEmail) {
         if (context == null || cmd == null) return false;
+        if (!isNexFileInstalled(context)) return false;
         final Bundle bundle = cmd.toBundle(ownerEmail);
         final Intent directIntent = new Intent(ACTION_LIYA_COMMAND);
-        directIntent.setPackage(context.getPackageName());
+        directIntent.setPackage(NEXFILE_PACKAGE);
         directIntent.putExtras(bundle);
         directIntent.putExtra(EXTRA_LIYA_BUNDLE, bundle);
-
-        // In-process direct call into integrated NexFileCommandBus (zero external APK / Accessibility needed)
         NexFileCommandBus.handleCommandIntent(context.getApplicationContext(), directIntent);
         return true;
     }
 
     public static boolean isNexFileInstalled(Context context) {
-        return true;
+        return NexFileCommandBus.isExternalNexFileInstalled(context);
     }
 
     private static String buildSelectionReply(ParsedCommand cmd) {

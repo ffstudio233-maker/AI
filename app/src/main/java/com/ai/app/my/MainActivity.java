@@ -52,6 +52,8 @@ public class MainActivity extends AppCompatActivity {
         getWindow().setNavigationBarColor(Color.parseColor("#040B16"));
 
         setContentView(R.layout.activity_splash);
+        LiyaThemeManager.applyToActivity(this);
+        LiyaEdgeToEdgeHelper.apply(this, false);
 
         splashOrb = findViewById(R.id.splashOrbView);
         brandBlock = findViewById(R.id.splashBrandBlock);
@@ -166,9 +168,9 @@ public class MainActivity extends AppCompatActivity {
         Window w = sheet.getWindow();
         if (w != null) {
             w.setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
-            w.setLayout(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-            w.setGravity(Gravity.BOTTOM);
-            w.setWindowAnimations(R.style.CosmicBottomSheetAnim);
+            w.setLayout(Math.min(getResources().getDisplayMetrics().widthPixels - LiyaDialogsHelper.dp(this, 28), LiyaDialogsHelper.dp(this, 430)), ViewGroup.LayoutParams.WRAP_CONTENT);
+            w.setGravity(Gravity.CENTER);
+            w.setWindowAnimations(R.style.LiyaCenterCardAnim);
         }
 
         btnPrimary.setOnClickListener(new View.OnClickListener() {
@@ -215,6 +217,15 @@ public class MainActivity extends AppCompatActivity {
                 finish();
             }
         }, 450L);
+    }
+
+    @Override
+    public void onConfigurationChanged(@NonNull android.content.res.Configuration newConfig) {
+        super.onConfigurationChanged(newConfig);
+        if (LiyaThemeManager.MODE_AUTO.equals(LiyaThemeManager.getModeId(this))) {
+            LiyaThemeManager.applyToActivity(this);
+            LiyaEdgeToEdgeHelper.apply(this, false);
+        }
     }
 
     @Override

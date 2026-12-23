@@ -270,6 +270,8 @@ public class SplashActivity extends AppCompatActivity implements GeminiLiveManag
         isWebSearchEnabled = prefs.getBoolean("web_search_enabled", true);
 
         setContentView(R.layout.activity_main);
+        LiyaThemeManager.applyToActivity(this);
+        LiyaEdgeToEdgeHelper.apply(this, true);
 
         final int maxMemoryKb = (int) (Runtime.getRuntime().maxMemory() / 1024L);
         final int cacheSizeKb = Math.max(4096, maxMemoryKb / 8);
@@ -357,10 +359,13 @@ public class SplashActivity extends AppCompatActivity implements GeminiLiveManag
         FirebaseUser u = mAuth != null ? mAuth.getCurrentUser() : null;
         String email = (u != null && u.getEmail() != null) ? u.getEmail() : "";
         boolean ok = NexFileCommandParser.dispatchCommand(this, cmd, email);
-        if (!ok) return "Unable to execute built-in NexFile command, Boss.";
+        if (!ok) {
+            return "NexFile এখন আলাদা অ্যাপ হিসেবে আছে এবং ফোনে ইনস্টল করা নেই। "
+                    + "তবে NexFile-এর কোন স্ক্রিনে কী আইকন/বাটন/ফিউচার আছে আমি সব মনে রেখেছি—বলুন কী জানতে চান!";
+        }
         return (cmd.humanReply != null && !cmd.humanReply.isEmpty())
                 ? cmd.humanReply
-                : "Yes Boss, command sent to NexFile.";
+                : "Yes Boss, command sent to standalone NexFile.";
     }
 
     // ====== LOCAL FILE CACHE HELPERS ======
@@ -1510,9 +1515,22 @@ public class SplashActivity extends AppCompatActivity implements GeminiLiveManag
                 getLocalMediaFileCount(), formatBytesReadable(getLocalMediaCacheBytes()),
                 new LiyaDialogsHelper.SettingsListener() {
                     @Override public void onOpenNexFileHub() {
-                        Intent nf = new Intent(SplashActivity.this, NexFileHomeActivity.class);
-                        nf.putExtra(NexFileHomeActivity.EXTRA_UNLOCKED, true);
-                        startActivity(nf);
+                        if (NexFileCommandBus.isExternalNexFileInstalled(SplashActivity.this)) {
+                            Intent nf = getPackageManager().getLaunchIntentForPackage(NexFileCommandParser.NEXFILE_PACKAGE);
+                            if (nf != null) {
+                                nf.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                                startActivity(nf);
+                                return;
+                            }
+                        }
+                        LiyaDialogsHelper.CosmicDialogRef ref = LiyaDialogsHelper.inflateCosmicDialog(
+                                SplashActivity.this, R.drawable.ic_folder_modern,
+                                "NexFile (Separate App)",
+                                "Remembered inside Liya Baby",
+                                NexFileKnowledgeBase.getQuickSummaryCard(),
+                                "Close");
+                        ref.cancelBtn.setOnClickListener(v -> ref.dialog.dismiss());
+                        ref.dialog.show();
                     }
                     @Override public void onRequestPermissions() {
                         prefs.edit().putBoolean("asked_all_files_perm", false).apply();
@@ -3135,7 +3153,8 @@ public class SplashActivity extends AppCompatActivity implements GeminiLiveManag
         sb.append("- WHATSAPP MAP: Top-right = Camera, Search (search_button), Three-dot menu (Settings, New group). Bottom = Chats, Updates, Communities, Calls. Chat screen = Back, Name, Video/Voice Call, Message box (entry), Attach, Camera, Send (send).\n");
         sb.append("- CHROME MAP: Top = Home, Address/Search bar (url_bar / search_box_text), New Tab, Tabs switcher, Three-dot menu (Incognito, History, Downloads, Bookmarks, Settings, Desktop site).\n");
         sb.append("- YOUTUBE MAP: Top-right = Cast, Notifications, Search (search_button -> search_edit_text). Bottom = Home, Shorts, Create (+), Subscriptions, You (History, Playlists, Downloads, Settings).\n");
-        sb.append("- SETTINGS MAP: Top = Search Settings (search_src_text). Sections = Network & internet (Wi-Fi, Mobile data, Hotspot, Airplane), Connected devices (Bluetooth), Apps, Notifications, Battery, Storage, Sound, Display, Location, Accessibility, System.\n\n");
+        sb.append("- SETTINGS MAP: Top = Search Settings (search_src_text). Sections = Network & internet (Wi-Fi, Mobile data, Hotspot, Airplane), Connected devices (Bluetooth), Apps, Notifications, Battery, Storage, Sound, Display, Location, Accessibility, System.\n");
+        sb.append(NexFileKnowledgeBase.getSystemPromptAppendix()).append("\n");
         sb.append("CURRENT REAL-TIME DEVICE CLOCK: ").append(getCurrentDeviceClockSummary()).append("\n\n");
         sb.append("IDENTITY & KNOWLEDGE:\n");
         sb.append("- Your name: ").append(nodeAiName).append("\n");
@@ -3816,5 +3835,14 @@ public class SplashActivity extends AppCompatActivity implements GeminiLiveManag
                 }
             }
         });
+    }
+
+    @Override
+    public void onConfigurationChanged(@NonNull android.content.res.Configuration newConfig) {
+        super.onConfigurationChanged(newConfig);
+        if (LiyaThemeManager.MODE_AUTO.equals(LiyaThemeManager.getModeId(this))) {
+            LiyaThemeManager.applyToActivity(this);
+            LiyaEdgeToEdgeHelper.apply(this, true);
+        }
     }
 }

@@ -1,6 +1,6 @@
 {
   "name": "Lia-Baby",
-  "description": "Liya Baby AI assistant, floating orb, and integrated NexFile manager, media players, and safe vault.",
+  "description": "Personal AI assistant with voice, phone control, memory vault, and integrated NexFile file manager & media suite.",
   "requestFramePermissions": [],
   "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
 }

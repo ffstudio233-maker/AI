@@ -33,7 +33,7 @@
         <ImageView
             android:layout_width="15dp"
             android:layout_height="15dp"
-            android:src="@drawable/ic_spark_pro" />
+            android:src="@drawable/ic_spark_pro"  android:contentDescription="Spark pro" />
 
         <TextView
             android:layout_width="wrap_content"
@@ -106,7 +106,7 @@
             android:layout_width="18dp"
             android:layout_height="18dp"
             android:src="@drawable/ic_user_pro"
-            android:tint="#050910" />
+            android:tint="#050910"  android:contentDescription="User pro" />
 
         <TextView
             android:layout_width="wrap_content"

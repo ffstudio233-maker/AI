@@ -102,6 +102,8 @@ public class AuthActivity extends AppCompatActivity {
         }
 
         setContentView(R.layout.activity_auth);
+        LiyaThemeManager.applyToActivity(this);
+        LiyaEdgeToEdgeHelper.apply(this, true);
 
         mAuth = FirebaseAuth.getInstance();
         prefs = getSharedPreferences(PREFS_NAME, MODE_PRIVATE);
@@ -236,9 +238,9 @@ public class AuthActivity extends AppCompatActivity {
         Window w = sheet.getWindow();
         if (w != null) {
             w.setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
-            w.setLayout(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-            w.setGravity(Gravity.BOTTOM);
-            w.setWindowAnimations(R.style.CosmicBottomSheetAnim);
+            w.setLayout(Math.min(getResources().getDisplayMetrics().widthPixels - LiyaDialogsHelper.dp(this, 28), LiyaDialogsHelper.dp(this, 430)), ViewGroup.LayoutParams.WRAP_CONTENT);
+            w.setGravity(Gravity.CENTER);
+            w.setWindowAnimations(R.style.LiyaCenterCardAnim);
         }
 
         btnClose.setOnClickListener(new View.OnClickListener() {
@@ -324,10 +326,10 @@ public class AuthActivity extends AppCompatActivity {
         Window w = dialog.getWindow();
         if (w != null) {
             w.setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
-            w.setLayout(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-            w.setGravity(Gravity.BOTTOM);
+            w.setLayout(Math.min(getResources().getDisplayMetrics().widthPixels - LiyaDialogsHelper.dp(this, 28), LiyaDialogsHelper.dp(this, 430)), ViewGroup.LayoutParams.WRAP_CONTENT);
+            w.setGravity(Gravity.CENTER);
             w.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE);
-            w.setWindowAnimations(R.style.CosmicBottomSheetAnim);
+            w.setWindowAnimations(R.style.LiyaCenterCardAnim);
         }
 
         TextView btnClose = new TextView(this);
@@ -750,6 +752,15 @@ public class AuthActivity extends AppCompatActivity {
         }
         String full = last.length() == 0 ? first : first + " " + last.toString();
         return new String[]{first, last.toString(), full};
+    }
+
+    @Override
+    public void onConfigurationChanged(android.content.res.Configuration newConfig) {
+        super.onConfigurationChanged(newConfig);
+        if (LiyaThemeManager.MODE_AUTO.equals(LiyaThemeManager.getModeId(this))) {
+            LiyaThemeManager.applyToActivity(this);
+            LiyaEdgeToEdgeHelper.apply(this, true);
+        }
     }
 
     private int dp(int dp) {

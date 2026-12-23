@@ -6,13 +6,13 @@ import android.content.ClipboardManager;
 import android.content.Context;
 import android.content.res.ColorStateList;
 import android.graphics.Color;
-import android.graphics.drawable.RippleDrawable;
-import android.os.Build;
-import android.text.TextUtils;
 import android.graphics.Typeface;
 import android.graphics.drawable.ColorDrawable;
 import android.graphics.drawable.GradientDrawable;
+import android.graphics.drawable.RippleDrawable;
+import android.os.Build;
 import android.text.InputType;
+import android.text.TextUtils;
 import android.view.Gravity;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -21,6 +21,7 @@ import android.view.Window;
 import android.view.WindowManager;
 import android.widget.EditText;
 import android.widget.FrameLayout;
+import android.widget.GridLayout;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
@@ -133,7 +134,35 @@ public class LiyaDialogsHelper {
         } catch (Exception ignored) {}
     }
 
-    public static Dialog buildBottomSheetDialog(Context ctx, View view, boolean cancelable) {
+    // -------------------------------------------------------------------------
+    // DISTINCT PRESENTATION BUILDERS (replaces repetitive bottom sheets)
+    // -------------------------------------------------------------------------
+
+    /** Style A: Full-screen slide-in-right modal page (Settings, Inbox, Memory Vault) */
+    public static Dialog buildSlidePageDialog(Context ctx, View view, boolean cancelable) {
+        Dialog d = new Dialog(ctx, android.R.style.Theme_Translucent_NoTitleBar);
+        d.requestWindowFeature(Window.FEATURE_NO_TITLE);
+        d.setContentView(view);
+        d.setCancelable(cancelable);
+        Window w = d.getWindow();
+        if (w != null) {
+            LiyaThemeManager.Palette p = LiyaThemeManager.getPalette(ctx);
+            w.setBackgroundDrawable(new ColorDrawable(p.bg));
+            w.setLayout(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT);
+            w.setGravity(Gravity.END);
+            w.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE);
+            w.setWindowAnimations(R.style.LiyaSlidePageAnim);
+            if (Build.VERSION.SDK_INT >= 21) {
+                w.setStatusBarColor(p.surface);
+                w.setNavigationBarColor(p.bg);
+            }
+            LiyaEdgeToEdgeHelper.applyToDialogWindow(w, p.isLight);
+        }
+        return d;
+    }
+
+    /** Style B: Centered elevated glass card (Confirm, Rename, Add Note, API Key, Call, Info) */
+    public static Dialog buildCenterCardDialog(Context ctx, View view, boolean cancelable) {
         Dialog d = new Dialog(ctx);
         d.requestWindowFeature(Window.FEATURE_NO_TITLE);
         d.setContentView(view);
@@ -141,65 +170,216 @@ public class LiyaDialogsHelper {
         Window w = d.getWindow();
         if (w != null) {
             w.setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
-            w.setLayout(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-            w.setGravity(Gravity.BOTTOM);
+            int screenW = ctx.getResources().getDisplayMetrics().widthPixels;
+            int targetW = Math.min(screenW - dp(ctx, 28), dp(ctx, 440));
+            w.setLayout(targetW, ViewGroup.LayoutParams.WRAP_CONTENT);
+            w.setGravity(Gravity.CENTER);
+            w.setDimAmount(0.58f);
             w.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE);
-            w.setWindowAnimations(R.style.CosmicBottomSheetAnim);
+            w.setWindowAnimations(R.style.LiyaCenterCardAnim);
         }
         return d;
     }
+
+    /** Style C: Top-aligned floating popover (Profile Card, Sort Menu) */
+    public static Dialog buildTopPopoverDialog(Context ctx, View view, boolean cancelable) {
+        Dialog d = new Dialog(ctx);
+        d.requestWindowFeature(Window.FEATURE_NO_TITLE);
+        d.setContentView(view);
+        d.setCancelable(cancelable);
+        Window w = d.getWindow();
+        if (w != null) {
+            w.setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
+            int screenW = ctx.getResources().getDisplayMetrics().widthPixels;
+            int targetW = Math.min(screenW - dp(ctx, 24), dp(ctx, 420));
+            w.setLayout(targetW, ViewGroup.LayoutParams.WRAP_CONTENT);
+            w.setGravity(Gravity.TOP | Gravity.CENTER_HORIZONTAL);
+            WindowManager.LayoutParams attrs = w.getAttributes();
+            attrs.y = dp(ctx, 56);
+            w.setAttributes(attrs);
+            w.setDimAmount(0.42f);
+            w.setWindowAnimations(R.style.LiyaTopPopoverAnim);
+        }
+        return d;
+    }
+
+    /** Style D: Floating card deck positioned cleanly above input bar (Attachments, Quick Prompts) */
+    public static Dialog buildFloatingDeckDialog(Context ctx, View view, boolean cancelable) {
+        Dialog d = new Dialog(ctx);
+        d.requestWindowFeature(Window.FEATURE_NO_TITLE);
+        d.setContentView(view);
+        d.setCancelable(cancelable);
+        Window w = d.getWindow();
+        if (w != null) {
+            w.setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
+            int screenW = ctx.getResources().getDisplayMetrics().widthPixels;
+            int targetW = Math.min(screenW - dp(ctx, 24), dp(ctx, 460));
+            w.setLayout(targetW, ViewGroup.LayoutParams.WRAP_CONTENT);
+            w.setGravity(Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL);
+            WindowManager.LayoutParams attrs = w.getAttributes();
+            attrs.y = dp(ctx, 76);
+            w.setAttributes(attrs);
+            w.setDimAmount(0.38f);
+            w.setWindowAnimations(R.style.LiyaFloatingDeckAnim);
+        }
+        return d;
+    }
+
+    /** Legacy method name preserved — upgraded from bottom sheet to centered card dialog */
+    public static Dialog buildBottomSheetDialog(Context ctx, View view, boolean cancelable) {
+        return buildCenterCardDialog(ctx, view, cancelable);
+    }
+
+    /** Replacement helper for NexFile Sort By / Options dialogs (Top Floating Popover) */
+    public static Dialog createThemedSortPopover(Context ctx, View view) {
+        styleLegacySheetView(ctx, view);
+        return buildTopPopoverDialog(ctx, view, true);
+    }
+
+    /** Replacement helper for NexFile File Info / Details dialogs (Center Properties Card) */
+    public static Dialog createThemedCenterDialog(Context ctx, View view) {
+        styleLegacySheetView(ctx, view);
+        return buildCenterCardDialog(ctx, view, true);
+    }
+
+    private static void styleLegacySheetView(Context ctx, View view) {
+        if (view == null) return;
+        LiyaThemeManager.Palette p = LiyaThemeManager.getPalette(ctx);
+        if (view.getBackground() == null) {
+            view.setBackground(LiyaThemeManager.roundedCard(ctx, p.surface, p.stroke, 22, 1));
+        }
+    }
+
+    // -------------------------------------------------------------------------
+    // REUSABLE THEMED CENTER CARD BUILDER
+    // -------------------------------------------------------------------------
 
     public static CosmicDialogRef inflateCosmicDialog(Context ctx, int iconRes, String title,
                                                       @Nullable String subtitle,
                                                       @Nullable String infoCardText,
                                                       String cancelLabel) {
-        View root = LayoutInflater.from(ctx).inflate(R.layout.dialog_cosmic_menu, null);
-        ImageView ivIcon = root.findViewById(R.id.ivDialogHeaderIcon);
-        TextView tvTitle = root.findViewById(R.id.tvDialogTitle);
-        TextView tvSub = root.findViewById(R.id.tvDialogSubtitle);
-        TextView tvInfo = root.findViewById(R.id.tvDialogInfoCard);
-        ScrollView scroll = root.findViewById(R.id.dialogScroll);
-        LinearLayout body = root.findViewById(R.id.dialogBodyContainer);
-        TextView btnPrimary = root.findViewById(R.id.btnDialogPrimary);
-        TextView btnCancel = root.findViewById(R.id.btnDialogCancel);
+        LiyaThemeManager.Palette p = LiyaThemeManager.getPalette(ctx);
 
+        LinearLayout card = new LinearLayout(ctx);
+        card.setOrientation(LinearLayout.VERTICAL);
+        card.setBackground(LiyaThemeManager.roundedCard(ctx, p.surface, p.stroke, 24, 1));
+        card.setPadding(dp(ctx, 18), dp(ctx, 18), dp(ctx, 18), dp(ctx, 16));
+
+        // Header row
+        LinearLayout header = new LinearLayout(ctx);
+        header.setOrientation(LinearLayout.HORIZONTAL);
+        header.setGravity(Gravity.CENTER_VERTICAL);
+
+        FrameLayout badge = new FrameLayout(ctx);
+        badge.setBackground(LiyaThemeManager.roundedCard(ctx, LiyaThemeManager.alpha(p.accent, 34), LiyaThemeManager.alpha(p.accent, 80), 14, 1));
+        ImageView ivIcon = new ImageView(ctx);
         ivIcon.setImageResource(iconRes);
-        tvTitle.setText(title != null ? title : "");
-        if (subtitle != null && !subtitle.trim().isEmpty()) {
-            tvSub.setText(subtitle);
-            tvSub.setVisibility(View.VISIBLE);
-        } else {
-            tvSub.setVisibility(View.GONE);
-        }
-        if (infoCardText != null && !infoCardText.trim().isEmpty()) {
-            tvInfo.setText(infoCardText);
-            tvInfo.setVisibility(View.VISIBLE);
-        } else {
-            tvInfo.setVisibility(View.GONE);
-        }
-        btnCancel.setText(cancelLabel != null ? cancelLabel : "Close");
+        ivIcon.setColorFilter(p.accent);
+        ivIcon.setContentDescription(title != null ? title : "Dialog icon");
+        badge.addView(ivIcon, new FrameLayout.LayoutParams(dp(ctx, 22), dp(ctx, 22), Gravity.CENTER));
+        header.addView(badge, new LinearLayout.LayoutParams(dp(ctx, 44), dp(ctx, 44)));
 
-        final int maxH = Math.round(ctx.getResources().getDisplayMetrics().heightPixels * 0.56f);
-        if (scroll != null) {
-            ViewGroup.LayoutParams lp = scroll.getLayoutParams();
-            lp.height = ViewGroup.LayoutParams.WRAP_CONTENT;
-            scroll.setLayoutParams(lp);
-            scroll.addOnLayoutChangeListener(new View.OnLayoutChangeListener() {
-                @Override
-                public void onLayoutChange(View v, int l, int t, int r, int b, int ol, int ot, int or, int ob) {
-                    if (v.getHeight() > maxH) {
-                        ViewGroup.LayoutParams p = v.getLayoutParams();
-                        if (p.height != maxH) {
-                            p.height = maxH;
-                            v.setLayoutParams(p);
-                        }
-                    }
-                }
-            });
+        LinearLayout titleCol = new LinearLayout(ctx);
+        titleCol.setOrientation(LinearLayout.VERTICAL);
+        LinearLayout.LayoutParams tcLp = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
+        tcLp.leftMargin = dp(ctx, 12);
+        titleCol.setLayoutParams(tcLp);
+
+        TextView tvTitle = new TextView(ctx);
+        tvTitle.setText(title != null ? title : "");
+        tvTitle.setTextColor(p.textPrimary);
+        tvTitle.setTextSize(17.5f);
+        tvTitle.setTypeface(Typeface.DEFAULT_BOLD);
+        tvTitle.setMaxLines(2);
+        tvTitle.setEllipsize(TextUtils.TruncateAt.END);
+        titleCol.addView(tvTitle);
+
+        if (subtitle != null && !subtitle.trim().isEmpty()) {
+            TextView tvSub = new TextView(ctx);
+            tvSub.setText(subtitle);
+            tvSub.setTextColor(p.textSecondary);
+            tvSub.setTextSize(12.5f);
+            titleCol.addView(tvSub);
         }
+        header.addView(titleCol);
+        card.addView(header);
+
+        View div = new View(ctx);
+        div.setBackgroundColor(p.stroke);
+        LinearLayout.LayoutParams dLp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(ctx, 1));
+        dLp.topMargin = dp(ctx, 14);
+        dLp.bottomMargin = dp(ctx, 12);
+        card.addView(div, dLp);
+
+        if (infoCardText != null && !infoCardText.trim().isEmpty()) {
+            TextView tvInfo = new TextView(ctx);
+            tvInfo.setText(infoCardText);
+            tvInfo.setTextColor(p.textPrimary);
+            tvInfo.setTextSize(13f);
+            tvInfo.setLineSpacing(dp(ctx, 3), 1f);
+            tvInfo.setPadding(dp(ctx, 12), dp(ctx, 11), dp(ctx, 12), dp(ctx, 11));
+            tvInfo.setBackground(LiyaThemeManager.roundedCard(ctx, p.surfaceElevated, p.stroke, 14, 1));
+            LinearLayout.LayoutParams iLp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+            iLp.bottomMargin = dp(ctx, 12);
+            card.addView(tvInfo, iLp);
+        }
+
+        ScrollView scroll = new ScrollView(ctx);
+        scroll.setVerticalScrollBarEnabled(false);
+        LinearLayout body = new LinearLayout(ctx);
+        body.setOrientation(LinearLayout.VERTICAL);
+        scroll.addView(body);
+        card.addView(scroll, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+
+        final int maxH = Math.round(ctx.getResources().getDisplayMetrics().heightPixels * 0.48f);
+        scroll.addOnLayoutChangeListener((v, l, t, r, b, ol, ot, or, ob) -> {
+            if (v.getHeight() > maxH) {
+                ViewGroup.LayoutParams lp = v.getLayoutParams();
+                if (lp.height != maxH) {
+                    lp.height = maxH;
+                    v.setLayoutParams(lp);
+                }
+            }
+        });
+
+        // Side-by-side action bar (Cancel + Primary) — cleaner than stacked sheet bars
+        LinearLayout actionRow = new LinearLayout(ctx);
+        actionRow.setOrientation(LinearLayout.HORIZONTAL);
+        LinearLayout.LayoutParams arLp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        arLp.topMargin = dp(ctx, 12);
+
+        TextView btnCancel = new TextView(ctx);
+        btnCancel.setText(cancelLabel != null ? cancelLabel : "Close");
+        btnCancel.setTextColor(p.textPrimary);
+        btnCancel.setTextSize(14f);
+        btnCancel.setTypeface(Typeface.DEFAULT_BOLD);
+        btnCancel.setGravity(Gravity.CENTER);
+        btnCancel.setMinimumHeight(dp(ctx, 48));
+        btnCancel.setClickable(true);
+        btnCancel.setFocusable(true);
+        btnCancel.setBackground(makePress(ctx, p.surfaceElevated, p.stroke, 14, true, p.ripple));
+        LinearLayout.LayoutParams cLp = new LinearLayout.LayoutParams(0, dp(ctx, 48), 1f);
+        actionRow.addView(btnCancel, cLp);
+
+        TextView btnPrimary = new TextView(ctx);
+        btnPrimary.setText("Confirm");
+        btnPrimary.setTextColor(p.onAccent);
+        btnPrimary.setTextSize(14f);
+        btnPrimary.setTypeface(Typeface.DEFAULT_BOLD);
+        btnPrimary.setGravity(Gravity.CENTER);
+        btnPrimary.setMinimumHeight(dp(ctx, 48));
+        btnPrimary.setClickable(true);
+        btnPrimary.setFocusable(true);
+        btnPrimary.setBackground(makePress(ctx, p.accent, p.accent, 14, false, p.ripple));
+        LinearLayout.LayoutParams pLp = new LinearLayout.LayoutParams(0, dp(ctx, 48), 1f);
+        pLp.leftMargin = dp(ctx, 10);
+        btnPrimary.setVisibility(View.GONE);
+        actionRow.addView(btnPrimary, pLp);
+
+        card.addView(actionRow, arLp);
 
         CosmicDialogRef ref = new CosmicDialogRef();
-        ref.dialog = buildBottomSheetDialog(ctx, root, true);
+        ref.dialog = buildCenterCardDialog(ctx, card, true);
         ref.body = body;
         ref.primaryBtn = btnPrimary;
         ref.cancelBtn = btnCancel;
@@ -208,42 +388,81 @@ public class LiyaDialogsHelper {
 
     public static void addStyledOptionCard(Context ctx, LinearLayout parent, int iconRes, String badgeBgHex,
                                            String title, @Nullable String subtitle, View.OnClickListener listener) {
-        View card = LayoutInflater.from(ctx).inflate(R.layout.item_dialog_option, parent, false);
-        FrameLayout badge = card.findViewById(R.id.optionIconBadge);
-        ImageView iv = card.findViewById(R.id.ivOptionIcon);
-        TextView tvTitle = card.findViewById(R.id.tvOptionTitle);
-        TextView tvSub = card.findViewById(R.id.tvOptionSubtitle);
-        iv.setImageResource(iconRes);
+        LiyaThemeManager.Palette p = LiyaThemeManager.getPalette(ctx);
+        LinearLayout card = new LinearLayout(ctx);
+        card.setOrientation(LinearLayout.HORIZONTAL);
+        card.setGravity(Gravity.CENTER_VERTICAL);
+        card.setMinimumHeight(dp(ctx, 56));
+        card.setPadding(dp(ctx, 12), dp(ctx, 10), dp(ctx, 12), dp(ctx, 10));
+        card.setClickable(true);
+        card.setFocusable(true);
+        card.setBackground(makePress(ctx, p.surfaceElevated, p.stroke, 15, true, p.ripple));
+        LinearLayout.LayoutParams cLp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        cLp.bottomMargin = dp(ctx, 8);
+        card.setLayoutParams(cLp);
+
+        FrameLayout badge = new FrameLayout(ctx);
+        int bgCol = LiyaThemeManager.alpha(p.accent, 34);
         if (badgeBgHex != null) {
-            try {
-                GradientDrawable bg = new GradientDrawable();
-                bg.setColor(Color.parseColor(badgeBgHex));
-                bg.setCornerRadius(dp(ctx, 12));
-                bg.setStroke(dp(ctx, 1), Color.parseColor("#3D4E78A8"));
-                badge.setBackground(bg);
-            } catch (Exception ignored) {}
+            try { bgCol = Color.parseColor(badgeBgHex); } catch (Exception ignored) {}
         }
+        badge.setBackground(LiyaThemeManager.roundedCard(ctx, bgCol, p.stroke, 12, 1));
+        ImageView iv = new ImageView(ctx);
+        iv.setImageResource(iconRes);
+        iv.setColorFilter(p.isLight ? p.textPrimary : Color.WHITE);
+        iv.setContentDescription(title != null ? title : "Option");
+        badge.addView(iv, new FrameLayout.LayoutParams(dp(ctx, 20), dp(ctx, 20), Gravity.CENTER));
+        LinearLayout.LayoutParams bLp = new LinearLayout.LayoutParams(dp(ctx, 40), dp(ctx, 40));
+        bLp.rightMargin = dp(ctx, 12);
+        card.addView(badge, bLp);
+
+        LinearLayout textCol = new LinearLayout(ctx);
+        textCol.setOrientation(LinearLayout.VERTICAL);
+        textCol.setLayoutParams(new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+
+        TextView tvTitle = new TextView(ctx);
         tvTitle.setText(title != null ? title : "");
+        tvTitle.setTextColor(p.textPrimary);
+        tvTitle.setTextSize(14f);
+        tvTitle.setTypeface(Typeface.DEFAULT_BOLD);
+        tvTitle.setMaxLines(2);
+        tvTitle.setEllipsize(TextUtils.TruncateAt.END);
+        textCol.addView(tvTitle);
+
         if (subtitle != null && !subtitle.trim().isEmpty()) {
+            TextView tvSub = new TextView(ctx);
             tvSub.setText(subtitle);
-            tvSub.setVisibility(View.VISIBLE);
-        } else {
-            tvSub.setVisibility(View.GONE);
+            tvSub.setTextColor(p.textSecondary);
+            tvSub.setTextSize(12f);
+            tvSub.setMaxLines(2);
+            tvSub.setEllipsize(TextUtils.TruncateAt.END);
+            textCol.addView(tvSub);
         }
+        card.addView(textCol);
+
+        TextView chev = new TextView(ctx);
+        chev.setText("›");
+        chev.setTextColor(p.textMuted);
+        chev.setTextSize(20f);
+        card.addView(chev);
+
         card.setOnClickListener(listener);
         parent.addView(card);
     }
 
     public static EditText createStyledAuthInput(Context ctx, String hint, int inputType) {
+        LiyaThemeManager.Palette p = LiyaThemeManager.getPalette(ctx);
         EditText et = new EditText(ctx);
         et.setHint(hint);
-        et.setHintTextColor(Color.parseColor("#738AA8"));
-        et.setTextColor(Color.WHITE);
+        et.setHintTextColor(p.textMuted);
+        et.setTextColor(p.textPrimary);
         et.setTextSize(14.5f);
         et.setInputType(inputType);
         et.setSingleLine(true);
+        et.setMinimumHeight(dp(ctx, 48));
         et.setPadding(dp(ctx, 14), dp(ctx, 12), dp(ctx, 14), dp(ctx, 12));
-        et.setBackgroundResource(R.drawable.bg_dialog_item);
+        et.setBackground(LiyaThemeManager.roundedCard(ctx, p.surfaceElevated, p.stroke, 14, 1));
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
         lp.bottomMargin = dp(ctx, 10);
@@ -252,80 +471,164 @@ public class LiyaDialogsHelper {
     }
 
     public static void addSectionHeader(Context ctx, LinearLayout parent, String title) {
+        LiyaThemeManager.Palette p = LiyaThemeManager.getPalette(ctx);
         TextView tv = new TextView(ctx);
         tv.setText(title);
-        tv.setTextColor(Color.parseColor("#00F5A0"));
+        tv.setTextColor(p.accent);
         tv.setTextSize(11.5f);
         tv.setTypeface(null, Typeface.BOLD);
-        tv.setPadding(dp(ctx, 2), dp(ctx, 8), 0, dp(ctx, 6));
+        tv.setPadding(dp(ctx, 4), dp(ctx, 10), 0, dp(ctx, 6));
         parent.addView(tv);
     }
 
     public static void addMutedEmptyHint(Context ctx, LinearLayout parent, String msg) {
+        LiyaThemeManager.Palette p = LiyaThemeManager.getPalette(ctx);
         TextView tv = new TextView(ctx);
         tv.setText(msg);
-        tv.setTextColor(Color.parseColor("#6B7C93"));
-        tv.setTextSize(12.5f);
-        tv.setPadding(dp(ctx, 4), 0, 0, dp(ctx, 8));
+        tv.setTextColor(p.textMuted);
+        tv.setTextSize(13f);
+        tv.setPadding(dp(ctx, 4), dp(ctx, 6), 0, dp(ctx, 10));
         parent.addView(tv);
     }
 
+    private static android.graphics.drawable.Drawable makePress(Context ctx, int fill, int stroke, int radiusDp, boolean hasStroke, int ripple) {
+        GradientDrawable base = LiyaThemeManager.roundedCard(ctx, fill, stroke, radiusDp, hasStroke ? 1 : 0);
+        if (Build.VERSION.SDK_INT >= 21) {
+            return new RippleDrawable(ColorStateList.valueOf(ripple), base, null);
+        }
+        return base;
+    }
+
+    // -------------------------------------------------------------------------
+    // STYLE C: TOP-FLOATING PROFILE POPOVER (Google-style drop-down card)
+    // -------------------------------------------------------------------------
     public static void showAccountCardSheet(Context ctx, String fullName, String firstName,
                                             String email, boolean isSayem, boolean customEnabled,
                                             final AccountCardListener listener) {
-        View root = LayoutInflater.from(ctx).inflate(R.layout.dialog_account_card, null);
-        ImageView btnClose = root.findViewById(R.id.btnCardClose);
-        TextView tvAvatar = root.findViewById(R.id.tvCardAvatar);
-        TextView tvName = root.findViewById(R.id.tvCardName);
-        TextView tvEmail = root.findViewById(R.id.tvCardEmail);
-        TextView btnApi = root.findViewById(R.id.btnCardAction1);
-        TextView btnSwitch = root.findViewById(R.id.btnCardAction2);
-        TextView btnSignOut = root.findViewById(R.id.btnCardAction3);
+        LiyaThemeManager.Palette p = LiyaThemeManager.getPalette(ctx);
+        LinearLayout pop = new LinearLayout(ctx);
+        pop.setOrientation(LinearLayout.VERTICAL);
+        pop.setBackground(LiyaThemeManager.roundedCard(ctx, p.surface, p.stroke, 24, 1));
+        pop.setPadding(dp(ctx, 16), dp(ctx, 14), dp(ctx, 16), dp(ctx, 16));
+
+        // Top close row
+        LinearLayout topRow = new LinearLayout(ctx);
+        topRow.setOrientation(LinearLayout.HORIZONTAL);
+        topRow.setGravity(Gravity.CENTER_VERTICAL);
+
+        TextView tvBadge = new TextView(ctx);
+        tvBadge.setText(isSayem ? "OWNER ACCOUNT" : "LIYA ACCOUNT");
+        tvBadge.setTextColor(p.accent);
+        tvBadge.setTextSize(11f);
+        tvBadge.setTypeface(Typeface.DEFAULT_BOLD);
+        tvBadge.setLayoutParams(new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+        topRow.addView(tvBadge);
+
+        FrameLayout btnClose = new FrameLayout(ctx);
+        btnClose.setClickable(true);
+        btnClose.setFocusable(true);
+        btnClose.setContentDescription("Close account card");
+        btnClose.setBackground(makePress(ctx, p.surfaceElevated, p.stroke, 24, true, p.ripple));
+        TextView xTxt = new TextView(ctx);
+        xTxt.setText("✕");
+        xTxt.setTextColor(p.textSecondary);
+        xTxt.setTextSize(15f);
+        xTxt.setGravity(Gravity.CENTER);
+        btnClose.addView(xTxt, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+        topRow.addView(btnClose, new LinearLayout.LayoutParams(dp(ctx, 48), dp(ctx, 48)));
+        pop.addView(topRow);
+
+        // Profile row
+        LinearLayout prof = new LinearLayout(ctx);
+        prof.setOrientation(LinearLayout.HORIZONTAL);
+        prof.setGravity(Gravity.CENTER_VERTICAL);
+        prof.setPadding(dp(ctx, 4), dp(ctx, 4), dp(ctx, 4), dp(ctx, 14));
 
         String safeFirst = firstName != null ? firstName.trim() : "";
         String safeFull = fullName != null ? fullName.trim() : "";
+        TextView tvAv = new TextView(ctx);
+        tvAv.setText(safeFirst.isEmpty() ? "U" : safeFirst.substring(0, 1).toUpperCase(Locale.ROOT));
+        tvAv.setTextColor(Color.WHITE);
+        tvAv.setTextSize(22f);
+        tvAv.setTypeface(Typeface.DEFAULT_BOLD);
+        tvAv.setGravity(Gravity.CENTER);
+        GradientDrawable avBg = new GradientDrawable(GradientDrawable.Orientation.TL_BR,
+                new int[]{p.accent, p.accentSecondary});
+        avBg.setShape(GradientDrawable.OVAL);
+        tvAv.setBackground(avBg);
+        LinearLayout.LayoutParams avLp = new LinearLayout.LayoutParams(dp(ctx, 54), dp(ctx, 54));
+        avLp.rightMargin = dp(ctx, 14);
+        prof.addView(tvAv, avLp);
 
-        GradientDrawable circle = new GradientDrawable();
-        circle.setShape(GradientDrawable.OVAL);
-        circle.setColor(Color.parseColor(isSayem ? "#7E22CE" : "#2563EB"));
-        tvAvatar.setBackground(circle);
-        tvAvatar.setText(safeFirst.isEmpty() ? "U" : safeFirst.substring(0, 1).toUpperCase(Locale.ROOT));
-
+        LinearLayout infoCol = new LinearLayout(ctx);
+        infoCol.setOrientation(LinearLayout.VERTICAL);
+        TextView tvName = new TextView(ctx);
         tvName.setText(safeFull.isEmpty() ? "Friend" : safeFull);
+        tvName.setTextColor(p.textPrimary);
+        tvName.setTextSize(17f);
+        tvName.setTypeface(Typeface.DEFAULT_BOLD);
+        infoCol.addView(tvName);
+
+        TextView tvEmail = new TextView(ctx);
         tvEmail.setText(email != null ? email : "");
+        tvEmail.setTextColor(p.textSecondary);
+        tvEmail.setTextSize(12.5f);
+        infoCol.addView(tvEmail);
+        prof.addView(infoCol);
+        pop.addView(prof);
 
-        btnApi.setText(customEnabled ? "My API Key (Active)" : "Use My Own API Key");
-        btnSwitch.setText("Switch account");
-        btnSignOut.setText("Sign out");
+        final Dialog dlg = buildTopPopoverDialog(ctx, pop, true);
+        btnClose.setOnClickListener(v -> dlg.dismiss());
 
-        final Dialog sheet = buildBottomSheetDialog(ctx, root, true);
-        btnClose.setOnClickListener(new View.OnClickListener() {
-            @Override public void onClick(View v) { sheet.dismiss(); }
-        });
-        btnApi.setOnClickListener(new View.OnClickListener() {
-            @Override public void onClick(View v) {
-                sheet.dismiss();
-                if (listener != null) listener.onOpenCustomApiKey();
-            }
-        });
-        View.OnClickListener signOutClick = new View.OnClickListener() {
-            @Override public void onClick(View v) {
-                sheet.dismiss();
-                if (listener != null) listener.onSignOutOrSwitch();
-            }
-        };
-        btnSwitch.setOnClickListener(signOutClick);
-        btnSignOut.setOnClickListener(signOutClick);
-        sheet.show();
+        // Compact Pill Action Buttons
+        TextView btnApi = makeActionPill(ctx, p, customEnabled ? "My API Key (Active)" : "Use My Own API Key", p.surfaceElevated, p.textPrimary, true);
+        btnApi.setOnClickListener(v -> { dlg.dismiss(); if (listener != null) listener.onOpenCustomApiKey(); });
+        pop.addView(btnApi);
+
+        LinearLayout bottomRow = new LinearLayout(ctx);
+        bottomRow.setOrientation(LinearLayout.HORIZONTAL);
+        LinearLayout.LayoutParams brLp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        brLp.topMargin = dp(ctx, 8);
+
+        TextView btnSwitch = makeActionPill(ctx, p, "Switch Account", p.surfaceElevated, p.textPrimary, true);
+        LinearLayout.LayoutParams swLp = new LinearLayout.LayoutParams(0, dp(ctx, 48), 1f);
+        btnSwitch.setOnClickListener(v -> { dlg.dismiss(); if (listener != null) listener.onSignOutOrSwitch(); });
+        bottomRow.addView(btnSwitch, swLp);
+
+        TextView btnOut = makeActionPill(ctx, p, "Sign Out", LiyaThemeManager.alpha(p.danger, 40), p.danger, false);
+        LinearLayout.LayoutParams outLp = new LinearLayout.LayoutParams(0, dp(ctx, 48), 1f);
+        outLp.leftMargin = dp(ctx, 8);
+        btnOut.setOnClickListener(v -> { dlg.dismiss(); if (listener != null) listener.onSignOutOrSwitch(); });
+        bottomRow.addView(btnOut, outLp);
+
+        pop.addView(bottomRow, brLp);
+        dlg.show();
     }
 
+    private static TextView makeActionPill(Context ctx, LiyaThemeManager.Palette p, String label, int bg, int fg, boolean stroke) {
+        TextView tv = new TextView(ctx);
+        tv.setText(label);
+        tv.setTextColor(fg);
+        tv.setTextSize(13.5f);
+        tv.setTypeface(Typeface.DEFAULT_BOLD);
+        tv.setGravity(Gravity.CENTER);
+        tv.setMinimumHeight(dp(ctx, 48));
+        tv.setClickable(true);
+        tv.setFocusable(true);
+        tv.setBackground(makePress(ctx, bg, p.stroke, 14, stroke, p.ripple));
+        return tv;
+    }
+
+    // -------------------------------------------------------------------------
+    // STYLE B: CENTERED GLASS CARD DIALOGS
+    // -------------------------------------------------------------------------
     public static void showCustomApiKeySheet(final Context ctx, boolean currentlyUsing,
                                              String savedKey, final CustomApiKeyListener listener) {
         String safeKey = savedKey != null ? savedKey : "";
         CosmicDialogRef ref = inflateCosmicDialog(
                 ctx, R.drawable.ic_key_pro, "My Gemini API Key",
-                "Use your own personal Gemini API Key anytime",
-                "Status: " + (currentlyUsing && !safeKey.isEmpty() ? "Custom API Key active" : "Using default app Key"),
+                "Use your personal API key anytime",
+                "Status: " + (currentlyUsing && !safeKey.isEmpty() ? "Custom Key Active" : "Using App Default Key"),
                 "Cancel"
         );
         final EditText etKey = createStyledAuthInput(ctx, "AIzaSy... (Paste your Gemini API Key)",
@@ -335,31 +638,25 @@ public class LiyaDialogsHelper {
 
         final Dialog dialog = ref.dialog;
         ref.primaryBtn.setVisibility(View.VISIBLE);
-        ref.primaryBtn.setText("Save & Enable My Key");
-        ref.primaryBtn.setOnClickListener(new View.OnClickListener() {
-            @Override public void onClick(View v) {
-                String k = etKey.getText().toString().trim();
-                if (k.length() < 15) {
-                    Toast.makeText(ctx, "Please enter a valid Gemini API Key", Toast.LENGTH_SHORT).show();
-                    return;
-                }
-                if (listener != null) listener.onSaveKey(k);
-                dialog.dismiss();
+        ref.primaryBtn.setText("Save Key");
+        ref.primaryBtn.setOnClickListener(v -> {
+            String k = etKey.getText().toString().trim();
+            if (k.length() < 15) {
+                Toast.makeText(ctx, "Please enter a valid Gemini API Key", Toast.LENGTH_SHORT).show();
+                return;
             }
+            if (listener != null) listener.onSaveKey(k);
+            dialog.dismiss();
         });
 
         if (currentlyUsing) {
-            addStyledOptionCard(ctx, ref.body, R.drawable.ic_power_pro, "#2E151C",
-                    "Switch Back to App Default Key", "Use the app's default API Key", new View.OnClickListener() {
-                        @Override public void onClick(View v) {
-                            if (listener != null) listener.onSwitchToDefault();
-                            dialog.dismiss();
-                        }
+            addStyledOptionCard(ctx, ref.body, R.drawable.ic_power_pro, null,
+                    "Switch to Default Key", "Use the app's default API Key", v -> {
+                        if (listener != null) listener.onSwitchToDefault();
+                        dialog.dismiss();
                     });
         }
-        ref.cancelBtn.setOnClickListener(new View.OnClickListener() {
-            @Override public void onClick(View v) { dialog.dismiss(); }
-        });
+        ref.cancelBtn.setOnClickListener(v -> dialog.dismiss());
         dialog.show();
     }
 
@@ -376,61 +673,63 @@ public class LiyaDialogsHelper {
                 isSayemTarget ? "Call Sayem?" : "Place Phone Call?",
                 displayLabel + " • " + targetNumber,
                 isSayemTarget
-                        ? "You can call Md Sayem Islam directly or reach out on Telegram (" + ownerTelegram + ")."
-                        : "Are you sure you want to call " + targetNumber + "?",
+                        ? "Call Md Sayem Islam directly or message on Telegram (" + ownerTelegram + ")."
+                        : "Confirm starting a direct phone call to " + targetNumber + ".",
                 "Cancel"
         );
         final Dialog dialog = ref.dialog;
-        addStyledOptionCard(ctx, ref.body, R.drawable.ic_phone_pro, "#102822",
-                "Yes, Call (" + targetNumber + ")", "Starts a direct phone call", new View.OnClickListener() {
-                    @Override public void onClick(View v) {
-                        dialog.dismiss();
-                        if (listener != null) listener.onInitiateCall(targetNumber);
-                    }
-                });
-
-        if (isSayemTarget) {
-            addStyledOptionCard(ctx, ref.body, R.drawable.ic_spark_pro, "#102438",
-                    "Message on Telegram (" + ownerTelegram + ")", "Opens Telegram chat directly",
-                    new View.OnClickListener() {
-                        @Override public void onClick(View v) {
-                            dialog.dismiss();
-                            if (listener != null) listener.onOpenTelegram();
-                        }
-                    });
-        }
-        ref.cancelBtn.setOnClickListener(new View.OnClickListener() {
-            @Override public void onClick(View v) { dialog.dismiss(); }
+        ref.primaryBtn.setVisibility(View.VISIBLE);
+        ref.primaryBtn.setText("Call Now");
+        ref.primaryBtn.setOnClickListener(v -> {
+            dialog.dismiss();
+            if (listener != null) listener.onInitiateCall(targetNumber);
         });
+        if (isSayemTarget) {
+            addStyledOptionCard(ctx, ref.body, R.drawable.ic_spark_pro, null,
+                    "Message on Telegram (" + ownerTelegram + ")", "Open Telegram chat directly",
+                    v -> { dialog.dismiss(); if (listener != null) listener.onOpenTelegram(); });
+        }
+        ref.cancelBtn.setOnClickListener(v -> dialog.dismiss());
         dialog.show();
     }
 
+    // -------------------------------------------------------------------------
+    // STYLE A: FULL-SCREEN SLIDE-IN INBOX & MEMORY VAULT PAGES
+    // -------------------------------------------------------------------------
     public static void showSayemInboxSheet(final Context ctx, List<InboxReportItem> reports, final InboxListener listener) {
+        final LiyaThemeManager.Palette p = LiyaThemeManager.getPalette(ctx);
         int count = reports != null ? reports.size() : 0;
-        CosmicDialogRef ref = inflateCosmicDialog(
-                ctx, R.drawable.ic_inbox_pro, "User Inbox for Sayem",
-                count + " message(s) / app request(s)", null, "Close");
-        final Dialog dialog = ref.dialog;
+
+        LinearLayout page = new LinearLayout(ctx);
+        page.setOrientation(LinearLayout.VERTICAL);
+        page.setBackgroundColor(p.bg);
+        final Dialog dialog = buildSlidePageDialog(ctx, page, true);
+
+        page.addView(buildSlidePageTopBar(ctx, p, "User Inbox", count + " message(s) / request(s)", dialog));
+
+        ScrollView scroll = new ScrollView(ctx);
+        scroll.setVerticalScrollBarEnabled(false);
+        LinearLayout body = new LinearLayout(ctx);
+        body.setOrientation(LinearLayout.VERTICAL);
+        body.setPadding(dp(ctx, 16), dp(ctx, 14), dp(ctx, 16), dp(ctx, 24));
+        scroll.addView(body);
+        page.addView(scroll, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f));
+
         if (reports == null || reports.isEmpty()) {
-            addMutedEmptyHint(ctx, ref.body, "No user messages left for Sayem Boss yet.");
+            addMutedEmptyHint(ctx, body, "No user messages left for Sayem Boss yet.");
         } else {
             SimpleDateFormat sdf = new SimpleDateFormat("dd MMM, hh:mm a", Locale.getDefault());
             for (final InboxReportItem r : reports) {
                 if (r == null) continue;
                 String statusTag = r.read ? "Read" : "NEW";
                 String sub = statusTag + " • " + r.senderEmail + " • " + sdf.format(new Date(r.timestamp));
-                addStyledOptionCard(ctx, ref.body, R.drawable.ic_user_pro, r.read ? "#111F35" : "#102C24",
-                        r.senderName + ": " + r.message, sub, new View.OnClickListener() {
-                            @Override public void onClick(View v) {
-                                dialog.dismiss();
-                                showInboxDetailSheet(ctx, r, listener);
-                            }
+                addStyledOptionCard(ctx, body, R.drawable.ic_user_pro, null,
+                        r.senderName + ": " + r.message, sub, v -> {
+                            dialog.dismiss();
+                            showInboxDetailSheet(ctx, r, listener);
                         });
             }
         }
-        ref.cancelBtn.setOnClickListener(new View.OnClickListener() {
-            @Override public void onClick(View v) { dialog.dismiss(); }
-        });
         dialog.show();
     }
 
@@ -439,130 +738,133 @@ public class LiyaDialogsHelper {
         final Dialog d = ref.dialog;
         if (!r.read && listener != null) listener.onMarkRead(r);
 
-        addStyledOptionCard(ctx, ref.body, R.drawable.ic_spark_pro, "#102438",
-                "Copy Message & Email", "Copy to clipboard", new View.OnClickListener() {
-                    @Override public void onClick(View v) {
-                        copyTextSafe(ctx, "Inbox", r.senderName + " (" + r.senderEmail + "): " + r.message);
-                        Toast.makeText(ctx, "Copied!", Toast.LENGTH_SHORT).show();
-                    }
-                });
-        addStyledOptionCard(ctx, ref.body, R.drawable.ic_trash_pro, "#2E151C",
-                "Delete Report", "Remove from inbox", new View.OnClickListener() {
-                    @Override public void onClick(View v) {
-                        d.dismiss();
-                        if (listener != null) listener.onDeleteReport(r);
-                        Toast.makeText(ctx, "Deleted", Toast.LENGTH_SHORT).show();
-                    }
-                });
-        ref.cancelBtn.setOnClickListener(new View.OnClickListener() {
-            @Override public void onClick(View v) { d.dismiss(); }
+        ref.primaryBtn.setVisibility(View.VISIBLE);
+        ref.primaryBtn.setText("Copy");
+        ref.primaryBtn.setOnClickListener(v -> {
+            copyTextSafe(ctx, "Inbox", r.senderName + " (" + r.senderEmail + "): " + r.message);
+            Toast.makeText(ctx, "Copied!", Toast.LENGTH_SHORT).show();
         });
+        addStyledOptionCard(ctx, ref.body, R.drawable.ic_trash_pro, null,
+                "Delete Report", "Remove from inbox", v -> {
+                    d.dismiss();
+                    if (listener != null) listener.onDeleteReport(r);
+                    Toast.makeText(ctx, "Deleted", Toast.LENGTH_SHORT).show();
+                });
+        ref.cancelBtn.setOnClickListener(v -> d.dismiss());
         d.show();
-    }
-
-    public static void showQuickPromptsDialog(Context ctx, final PromptListener listener) {
-        CosmicDialogRef ref = inflateCosmicDialog(
-                ctx, R.drawable.ic_spark_pro, "Quick Prompts", "Tap to insert prompt into the input box", null, "Close");
-        final Dialog dialog = ref.dialog;
-        final String[][] presets = new String[][]{
-                {"Open NexFile Manager", "Control files, music & videos", "Open NexFile"},
-                {"Play Music & Visualizer", "Audio player and effects control", "Open Audio in NexFile and play the next song"},
-                {"Build an Android App", "Create a new app with Sayem", "I want to build an Android app with Sayem. Please tell me the details."},
-                {"Contact Developer", "Call or Telegram options", "I want to contact Sayem directly."},
-                {"Fix Java / XML Code", "Clean code and bug fixes", "Find and fix the issues in this Java/XML code:\n"},
-                {"Translate Text", "Natural & professional translation", "Translate the following text cleanly into English:\n"}
-        };
-        for (final String[] p : presets) {
-            addStyledOptionCard(ctx, ref.body, R.drawable.ic_spark_pro, "#14273E", p[0], p[1], new View.OnClickListener() {
-                @Override public void onClick(View v) {
-                    dialog.dismiss();
-                    if (listener != null) listener.onPromptSelected(p[2]);
-                }
-            });
-        }
-        ref.cancelBtn.setOnClickListener(new View.OnClickListener() {
-            @Override public void onClick(View v) { dialog.dismiss(); }
-        });
-        dialog.show();
-    }
-
-    public static void showAttachmentPickerDialog(Context ctx, final AttachmentPickerListener listener) {
-        CosmicDialogRef ref = inflateCosmicDialog(
-                ctx, R.drawable.ic_plus, "Attach to Liya Baby", "Attach up to 6 photos or files", null, "Cancel");
-        final Dialog dialog = ref.dialog;
-        addStyledOptionCard(ctx, ref.body, R.drawable.ic_camera_pro, "#291E12",
-                "Camera (Take Photo)", "Capture and send a photo directly", new View.OnClickListener() {
-                    @Override public void onClick(View v) { dialog.dismiss(); if (listener != null) listener.onPickCamera(); }
-                });
-        addStyledOptionCard(ctx, ref.body, R.drawable.ic_gallery_pro, "#102822",
-                "Photos (Multi-Select)", "Choose photos from gallery", new View.OnClickListener() {
-                    @Override public void onClick(View v) { dialog.dismiss(); if (listener != null) listener.onPickPhotos(); }
-                });
-        addStyledOptionCard(ctx, ref.body, R.drawable.ic_file_pro, "#102238",
-                "Files (Code / TXT / JSON / PDF)", "Analyze documents or code files", new View.OnClickListener() {
-                    @Override public void onClick(View v) { dialog.dismiss(); if (listener != null) listener.onPickFiles(); }
-                });
-        ref.cancelBtn.setOnClickListener(new View.OnClickListener() {
-            @Override public void onClick(View v) { dialog.dismiss(); }
-        });
-        dialog.show();
     }
 
     public static void showMemoryVaultDialog(final Context ctx, Map<String, String> facts,
                                              Map<String, String> notes, final MemoryListener listener) {
-        CosmicDialogRef ref = inflateCosmicDialog(
-                ctx, R.drawable.ic_brain, "Long-Term Memory Vault", "Tap any card to delete it", null, "Close");
-        final Dialog dialog = ref.dialog;
+        final LiyaThemeManager.Palette p = LiyaThemeManager.getPalette(ctx);
+        LinearLayout page = new LinearLayout(ctx);
+        page.setOrientation(LinearLayout.VERTICAL);
+        page.setBackgroundColor(p.bg);
+        final Dialog dialog = buildSlidePageDialog(ctx, page, true);
 
         int fCount = facts != null ? facts.size() : 0;
-        addSectionHeader(ctx, ref.body, "FACTS (" + fCount + ")");
-        if (facts == null || facts.isEmpty()) addMutedEmptyHint(ctx, ref.body, "No facts saved yet");
-        else for (Map.Entry<String, String> entry : facts.entrySet()) {
-            addMemoryCard(ctx, ref.body, entry.getValue(), "facts", entry.getKey(), listener);
-        }
-
         int nCount = notes != null ? notes.size() : 0;
-        addSectionHeader(ctx, ref.body, "NOTES (" + nCount + ")");
-        if (notes == null || notes.isEmpty()) addMutedEmptyHint(ctx, ref.body, "No notes saved yet");
-        else for (Map.Entry<String, String> entry : notes.entrySet()) {
-            addMemoryCard(ctx, ref.body, entry.getValue(), "notes", entry.getKey(), listener);
+        page.addView(buildSlidePageTopBar(ctx, p, "Memory Vault", fCount + " facts  •  " + nCount + " notes", dialog));
+
+        ScrollView scroll = new ScrollView(ctx);
+        scroll.setVerticalScrollBarEnabled(false);
+        LinearLayout body = new LinearLayout(ctx);
+        body.setOrientation(LinearLayout.VERTICAL);
+        body.setPadding(dp(ctx, 16), dp(ctx, 14), dp(ctx, 16), dp(ctx, 20));
+        scroll.addView(body);
+        page.addView(scroll, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f));
+
+        addSectionHeader(ctx, body, "FACTS (" + fCount + ")");
+        if (facts == null || facts.isEmpty()) addMutedEmptyHint(ctx, body, "No facts saved yet.");
+        else for (Map.Entry<String, String> entry : facts.entrySet()) {
+            addMemoryCard(ctx, body, entry.getValue(), "facts", entry.getKey(), listener);
         }
 
-        ref.primaryBtn.setVisibility(View.VISIBLE);
-        ref.primaryBtn.setText("+ Add Note");
-        ref.primaryBtn.setOnClickListener(new View.OnClickListener() {
-            @Override public void onClick(View v) {
-                dialog.dismiss();
-                showAddNoteDialog(ctx, listener);
-            }
-        });
-        ref.cancelBtn.setOnClickListener(new View.OnClickListener() {
-            @Override public void onClick(View v) { dialog.dismiss(); }
-        });
+        addSectionHeader(ctx, body, "NOTES (" + nCount + ")");
+        if (notes == null || notes.isEmpty()) addMutedEmptyHint(ctx, body, "No notes saved yet.");
+        else for (Map.Entry<String, String> entry : notes.entrySet()) {
+            addMemoryCard(ctx, body, entry.getValue(), "notes", entry.getKey(), listener);
+        }
+
+        // Fixed bottom CTA inside full-screen page
+        FrameLayout footer = new FrameLayout(ctx);
+        footer.setBackgroundColor(p.surface);
+        footer.setPadding(dp(ctx, 16), dp(ctx, 12), dp(ctx, 16), dp(ctx, 14));
+        TextView btnAdd = makeActionPill(ctx, p, "+ Add New Note", p.accent, p.onAccent, false);
+        btnAdd.setOnClickListener(v -> { dialog.dismiss(); showAddNoteDialog(ctx, listener); });
+        footer.addView(btnAdd, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(ctx, 48)));
+        page.addView(footer);
         dialog.show();
+    }
+
+    private static View buildSlidePageTopBar(Context ctx, LiyaThemeManager.Palette p, String title, String subtitle, final Dialog dialog) {
+        LinearLayout bar = new LinearLayout(ctx);
+        bar.setOrientation(LinearLayout.VERTICAL);
+        bar.setBackgroundColor(p.surface);
+
+        LinearLayout row = new LinearLayout(ctx);
+        row.setOrientation(LinearLayout.HORIZONTAL);
+        row.setGravity(Gravity.CENTER_VERTICAL);
+        row.setPadding(dp(ctx, 8), dp(ctx, 10), dp(ctx, 16), dp(ctx, 10));
+
+        FrameLayout back = new FrameLayout(ctx);
+        back.setClickable(true);
+        back.setFocusable(true);
+        back.setContentDescription("Back");
+        back.setBackground(makePress(ctx, p.surfaceElevated, p.stroke, 24, true, p.ripple));
+        ImageView iv = new ImageView(ctx);
+        iv.setImageResource(R.drawable.ic_back_modern);
+        iv.setColorFilter(p.textPrimary);
+        iv.setContentDescription("Go back");
+        back.addView(iv, new FrameLayout.LayoutParams(dp(ctx, 22), dp(ctx, 22), Gravity.CENTER));
+        back.setOnClickListener(v -> dialog.dismiss());
+        row.addView(back, new LinearLayout.LayoutParams(dp(ctx, 48), dp(ctx, 48)));
+
+        LinearLayout col = new LinearLayout(ctx);
+        col.setOrientation(LinearLayout.VERTICAL);
+        LinearLayout.LayoutParams colLp = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
+        colLp.leftMargin = dp(ctx, 12);
+        col.setLayoutParams(colLp);
+
+        TextView tvT = new TextView(ctx);
+        tvT.setText(title);
+        tvT.setTextColor(p.textPrimary);
+        tvT.setTextSize(19f);
+        tvT.setTypeface(Typeface.DEFAULT_BOLD);
+        col.addView(tvT);
+
+        TextView tvS = new TextView(ctx);
+        tvS.setText(subtitle);
+        tvS.setTextColor(p.textSecondary);
+        tvS.setTextSize(12f);
+        col.addView(tvS);
+        row.addView(col);
+        bar.addView(row);
+
+        View div = new View(ctx);
+        div.setBackgroundColor(p.stroke);
+        bar.addView(div, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(ctx, 1)));
+        return bar;
     }
 
     private static void addMemoryCard(final Context ctx, final LinearLayout parent, final String text,
                                       final String node, final String key, final MemoryListener listener) {
-        addStyledOptionCard(ctx, parent, R.drawable.ic_trash_pro, "#17253B", text, "Tap to delete", new View.OnClickListener() {
-            @Override public void onClick(View v) {
-                final View clicked = v;
-                CosmicDialogRef confirm = inflateCosmicDialog(ctx, R.drawable.ic_trash_pro, "Delete Memory?", "This memory item will be removed", text, "Cancel");
-                confirm.primaryBtn.setVisibility(View.VISIBLE);
-                confirm.primaryBtn.setText("Delete");
-                final Dialog cd = confirm.dialog;
-                confirm.primaryBtn.setOnClickListener(new View.OnClickListener() {
-                    @Override public void onClick(View vv) {
-                        cd.dismiss();
-                        if (listener != null) listener.onDeleteMemory(node, key);
-                        parent.removeView(clicked);
-                    }
-                });
-                confirm.cancelBtn.setOnClickListener(new View.OnClickListener() {
-                    @Override public void onClick(View vv) { cd.dismiss(); }
-                });
-                cd.show();
-            }
+        addStyledOptionCard(ctx, parent, R.drawable.ic_trash_pro, null, text, "Tap to remove", v -> {
+            final View clicked = v;
+            CosmicDialogRef confirm = inflateCosmicDialog(ctx, R.drawable.ic_trash_pro, "Delete Memory?", "This memory item will be removed", text, "Cancel");
+            confirm.primaryBtn.setVisibility(View.VISIBLE);
+            confirm.primaryBtn.setText("Delete");
+            final LiyaThemeManager.Palette p = LiyaThemeManager.getPalette(ctx);
+            confirm.primaryBtn.setBackground(makePress(ctx, p.danger, p.danger, 14, false, p.ripple));
+            confirm.primaryBtn.setTextColor(Color.WHITE);
+            final Dialog cd = confirm.dialog;
+            confirm.primaryBtn.setOnClickListener(vv -> {
+                cd.dismiss();
+                if (listener != null) listener.onDeleteMemory(node, key);
+                parent.removeView(clicked);
+            });
+            confirm.cancelBtn.setOnClickListener(vv -> cd.dismiss());
+            cd.show();
         });
     }
 
@@ -575,618 +877,308 @@ public class LiyaDialogsHelper {
         ref.primaryBtn.setVisibility(View.VISIBLE);
         ref.primaryBtn.setText("Save Note");
         final Dialog dialog = ref.dialog;
-        ref.primaryBtn.setOnClickListener(new View.OnClickListener() {
-            @Override public void onClick(View v) {
-                String val = et.getText().toString().trim();
-                if (!val.isEmpty() && listener != null) {
-                    listener.onSaveNote(val);
-                    dialog.dismiss();
-                }
+        ref.primaryBtn.setOnClickListener(v -> {
+            String val = et.getText().toString().trim();
+            if (!val.isEmpty() && listener != null) {
+                listener.onSaveNote(val);
+                dialog.dismiss();
             }
         });
-        ref.cancelBtn.setOnClickListener(new View.OnClickListener() {
-            @Override public void onClick(View v) { dialog.dismiss(); }
-        });
+        ref.cancelBtn.setOnClickListener(v -> dialog.dismiss());
         dialog.show();
     }
 
+    // -------------------------------------------------------------------------
+    // STYLE D: FLOATING 3-COLUMN TILE DECK (Attachment Picker above input bar)
+    // -------------------------------------------------------------------------
+    public static void showAttachmentPickerDialog(Context ctx, final AttachmentPickerListener listener) {
+        LiyaThemeManager.Palette p = LiyaThemeManager.getPalette(ctx);
+        LinearLayout deck = new LinearLayout(ctx);
+        deck.setOrientation(LinearLayout.VERTICAL);
+        deck.setBackground(LiyaThemeManager.roundedCard(ctx, p.surface, p.stroke, 24, 1));
+        deck.setPadding(dp(ctx, 14), dp(ctx, 14), dp(ctx, 14), dp(ctx, 14));
+
+        TextView label = new TextView(ctx);
+        label.setText("ATTACH  •  UP TO 6 ITEMS");
+        label.setTextColor(p.textMuted);
+        label.setTextSize(11f);
+        label.setTypeface(Typeface.DEFAULT_BOLD);
+        label.setPadding(dp(ctx, 4), 0, dp(ctx, 4), dp(ctx, 10));
+        deck.addView(label);
+
+        LinearLayout grid = new LinearLayout(ctx);
+        grid.setOrientation(LinearLayout.HORIZONTAL);
+        final Dialog dialog = buildFloatingDeckDialog(ctx, deck, true);
+
+        grid.addView(buildTileButton(ctx, p, R.drawable.ic_camera_pro, "Camera", p.warning,
+                v -> { dialog.dismiss(); if (listener != null) listener.onPickCamera(); }), tileLp(ctx, 0));
+        grid.addView(buildTileButton(ctx, p, R.drawable.ic_gallery_pro, "Photos", p.success,
+                v -> { dialog.dismiss(); if (listener != null) listener.onPickPhotos(); }), tileLp(ctx, 8));
+        grid.addView(buildTileButton(ctx, p, R.drawable.ic_file_pro, "Files", p.accent,
+                v -> { dialog.dismiss(); if (listener != null) listener.onPickFiles(); }), tileLp(ctx, 8));
+
+        deck.addView(grid);
+        dialog.show();
+    }
+
+    private static LinearLayout.LayoutParams tileLp(Context ctx, int leftMarginDp) {
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, dp(ctx, 96), 1f);
+        lp.leftMargin = dp(ctx, leftMarginDp);
+        return lp;
+    }
+
+    private static View buildTileButton(Context ctx, LiyaThemeManager.Palette p, int iconRes, String label, int tint, View.OnClickListener onClick) {
+        LinearLayout tile = new LinearLayout(ctx);
+        tile.setOrientation(LinearLayout.VERTICAL);
+        tile.setGravity(Gravity.CENTER);
+        tile.setClickable(true);
+        tile.setFocusable(true);
+        tile.setContentDescription(label);
+        tile.setBackground(makePress(ctx, p.surfaceElevated, p.stroke, 18, true, p.ripple));
+        tile.setOnClickListener(onClick);
+
+        FrameLayout circle = new FrameLayout(ctx);
+        circle.setBackground(LiyaThemeManager.roundedCard(ctx, LiyaThemeManager.alpha(tint, 40), tint, 22, 1));
+        ImageView iv = new ImageView(ctx);
+        iv.setImageResource(iconRes);
+        iv.setColorFilter(tint);
+        iv.setContentDescription(label);
+        circle.addView(iv, new FrameLayout.LayoutParams(dp(ctx, 22), dp(ctx, 22), Gravity.CENTER));
+        tile.addView(circle, new LinearLayout.LayoutParams(dp(ctx, 44), dp(ctx, 44)));
+
+        TextView tv = new TextView(ctx);
+        tv.setText(label);
+        tv.setTextColor(p.textPrimary);
+        tv.setTextSize(13f);
+        tv.setTypeface(Typeface.DEFAULT_BOLD);
+        LinearLayout.LayoutParams tLp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        tLp.topMargin = dp(ctx, 8);
+        tile.addView(tv, tLp);
+        return tile;
+    }
+
+    // -------------------------------------------------------------------------
+    // STYLE E: FLOATING 2-COLUMN QUICK PROMPTS CHIP DECK
+    // -------------------------------------------------------------------------
+    public static void showQuickPromptsDialog(Context ctx, final PromptListener listener) {
+        LiyaThemeManager.Palette p = LiyaThemeManager.getPalette(ctx);
+        LinearLayout deck = new LinearLayout(ctx);
+        deck.setOrientation(LinearLayout.VERTICAL);
+        deck.setBackground(LiyaThemeManager.roundedCard(ctx, p.surface, p.stroke, 24, 1));
+        deck.setPadding(dp(ctx, 14), dp(ctx, 14), dp(ctx, 14), dp(ctx, 14));
+
+        TextView header = new TextView(ctx);
+        header.setText("QUICK PROMPTS");
+        header.setTextColor(p.accent);
+        header.setTextSize(11.5f);
+        header.setTypeface(Typeface.DEFAULT_BOLD);
+        header.setPadding(dp(ctx, 4), 0, dp(ctx, 4), dp(ctx, 10));
+        deck.addView(header);
+
+        final Dialog dialog = buildFloatingDeckDialog(ctx, deck, true);
+        final String[][] presets = new String[][]{
+                {"Open NexFile", "Files, media & vault", "Open NexFile"},
+                {"Play Music", "Next track & EQ", "Open Audio in NexFile and play the next song"},
+                {"Build an App", "With Sayem Boss", "I want to build an Android app with Sayem. Please tell me the details."},
+                {"Contact Sayem", "Call or Telegram", "I want to contact Sayem directly."},
+                {"Fix Java / XML", "Debug & refactor", "Find and fix the issues in this Java/XML code:\n"},
+                {"Translate Text", "Natural English", "Translate the following text cleanly into English:\n"}
+        };
+
+        GridLayout grid = new GridLayout(ctx);
+        grid.setColumnCount(2);
+        for (final String[] pr : presets) {
+            LinearLayout chip = new LinearLayout(ctx);
+            chip.setOrientation(LinearLayout.VERTICAL);
+            chip.setMinimumHeight(dp(ctx, 64));
+            chip.setPadding(dp(ctx, 12), dp(ctx, 10), dp(ctx, 12), dp(ctx, 10));
+            chip.setClickable(true);
+            chip.setFocusable(true);
+            chip.setBackground(makePress(ctx, p.surfaceElevated, p.stroke, 16, true, p.ripple));
+            chip.setOnClickListener(v -> { dialog.dismiss(); if (listener != null) listener.onPromptSelected(pr[2]); });
+
+            TextView tvT = new TextView(ctx);
+            tvT.setText(pr[0]);
+            tvT.setTextColor(p.textPrimary);
+            tvT.setTextSize(13.5f);
+            tvT.setTypeface(Typeface.DEFAULT_BOLD);
+            chip.addView(tvT);
+
+            TextView tvS = new TextView(ctx);
+            tvS.setText(pr[1]);
+            tvS.setTextColor(p.textSecondary);
+            tvS.setTextSize(11.5f);
+            chip.addView(tvS);
+
+            GridLayout.LayoutParams glp = new GridLayout.LayoutParams();
+            glp.width = 0;
+            glp.columnSpec = GridLayout.spec(GridLayout.UNDEFINED, 1f);
+            glp.setMargins(dp(ctx, 4), dp(ctx, 4), dp(ctx, 4), dp(ctx, 4));
+            grid.addView(chip, glp);
+        }
+        deck.addView(grid);
+        dialog.show();
+    }
+
+    // -------------------------------------------------------------------------
+    // STYLE F: CENTER TABBED STUDIO PICKER (Chat Model + Live Voice Tabs)
+    // -------------------------------------------------------------------------
     public static void showCustomizeSheet(final Context ctx, final List<String> availableModels,
                                           final String activeModel, final String liveVoiceName,
                                           final ModelVoiceListener listener) {
-        CosmicDialogRef ref = inflateCosmicDialog(ctx, R.drawable.ic_sliders, "Customize Model & Voice", "Choose your chat model and live voice", null, "Close");
-        final Dialog dialog = ref.dialog;
-        addStyledOptionCard(ctx, ref.body, R.drawable.ic_spark_pro, "#102822", "Chat Model", "Current: " + activeModel, new View.OnClickListener() {
-            @Override public void onClick(View v) {
-                dialog.dismiss();
-                showModelPickerDialog(ctx, availableModels, activeModel, listener);
-            }
-        });
-        addStyledOptionCard(ctx, ref.body, R.drawable.ic_waveform, "#11243E", "Live Voice", "Current: " + liveVoiceName, new View.OnClickListener() {
-            @Override public void onClick(View v) {
-                dialog.dismiss();
-                showVoicePickerDialog(ctx, liveVoiceName, listener);
-            }
-        });
-        ref.cancelBtn.setOnClickListener(new View.OnClickListener() {
-            @Override public void onClick(View v) { dialog.dismiss(); }
-        });
-        dialog.show();
+        showTabbedModelVoiceCard(ctx, availableModels, activeModel, liveVoiceName, 0, listener);
     }
 
     public static void showModelPickerDialog(Context ctx, List<String> models, String activeModel, final ModelVoiceListener listener) {
-        CosmicDialogRef ref = inflateCosmicDialog(ctx, R.drawable.ic_spark_pro, "Select Chat Model", "Choose your preferred Gemini model", null, "Cancel");
-        final Dialog dialog = ref.dialog;
-        if (models != null) {
-            for (final String clean : models) {
-                if (clean == null || clean.isEmpty()) continue;
-                boolean selected = clean.equals(activeModel);
-                addStyledOptionCard(ctx, ref.body, R.drawable.ic_spark_pro, selected ? "#0F3328" : "#111F35",
-                        clean, selected ? "Active Model" : "Tap to switch", new View.OnClickListener() {
-                            @Override public void onClick(View v) {
-                                if (listener != null) listener.onModelSelected(clean);
-                                dialog.dismiss();
-                            }
-                        });
-            }
-        }
-        ref.cancelBtn.setOnClickListener(new View.OnClickListener() {
-            @Override public void onClick(View v) { dialog.dismiss(); }
-        });
-        dialog.show();
+        showTabbedModelVoiceCard(ctx, models, activeModel, "Aoede", 0, listener);
     }
 
     public static void showVoicePickerDialog(Context ctx, String liveVoiceName, final ModelVoiceListener listener) {
-        final String[] voices = new String[]{
-                "Aoede", "Despina", "Achernar", "Sulafat", "Leda", "Kore", "Zephyr", "Puck", "Orus"
+        showTabbedModelVoiceCard(ctx, null, "", liveVoiceName, 1, listener);
+    }
+
+    private static void showTabbedModelVoiceCard(final Context ctx, @Nullable final List<String> models,
+                                                 final String activeModel, final String liveVoiceName,
+                                                 int initialTab, final ModelVoiceListener listener) {
+        final LiyaThemeManager.Palette p = LiyaThemeManager.getPalette(ctx);
+        LinearLayout card = new LinearLayout(ctx);
+        card.setOrientation(LinearLayout.VERTICAL);
+        card.setBackground(LiyaThemeManager.roundedCard(ctx, p.surface, p.stroke, 24, 1));
+        card.setPadding(dp(ctx, 16), dp(ctx, 16), dp(ctx, 16), dp(ctx, 14));
+
+        // Segmented tab pill switcher
+        LinearLayout tabs = new LinearLayout(ctx);
+        tabs.setOrientation(LinearLayout.HORIZONTAL);
+        tabs.setPadding(dp(ctx, 4), dp(ctx, 4), dp(ctx, 4), dp(ctx, 4));
+        tabs.setBackground(LiyaThemeManager.roundedCard(ctx, p.bg, p.stroke, 16, 1));
+
+        final TextView tabModel = new TextView(ctx);
+        tabModel.setText("Chat Models");
+        tabModel.setGravity(Gravity.CENTER);
+        tabModel.setTextSize(13.5f);
+        tabModel.setTypeface(Typeface.DEFAULT_BOLD);
+        tabModel.setMinimumHeight(dp(ctx, 44));
+        tabs.addView(tabModel, new LinearLayout.LayoutParams(0, dp(ctx, 44), 1f));
+
+        final TextView tabVoice = new TextView(ctx);
+        tabVoice.setText("Live Voices");
+        tabVoice.setGravity(Gravity.CENTER);
+        tabVoice.setTextSize(13.5f);
+        tabVoice.setTypeface(Typeface.DEFAULT_BOLD);
+        tabVoice.setMinimumHeight(dp(ctx, 44));
+        tabs.addView(tabVoice, new LinearLayout.LayoutParams(0, dp(ctx, 44), 1f));
+        card.addView(tabs);
+
+        ScrollView scroll = new ScrollView(ctx);
+        scroll.setVerticalScrollBarEnabled(false);
+        final LinearLayout body = new LinearLayout(ctx);
+        body.setOrientation(LinearLayout.VERTICAL);
+        body.setPadding(0, dp(ctx, 12), 0, dp(ctx, 4));
+        scroll.addView(body);
+        LinearLayout.LayoutParams scLp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(ctx, 320));
+        card.addView(scroll, scLp);
+
+        final Dialog dialog = buildCenterCardDialog(ctx, card, true);
+
+        final Runnable[] renderTab = new Runnable[1];
+        final int[] curTab = new int[]{initialTab};
+
+        renderTab[0] = () -> {
+            boolean isModel = curTab[0] == 0;
+            tabModel.setBackground(isModel ? LiyaThemeManager.roundedCard(ctx, p.accent, p.accent, 12, 0) : null);
+            tabModel.setTextColor(isModel ? p.onAccent : p.textSecondary);
+            tabVoice.setBackground(!isModel ? LiyaThemeManager.roundedCard(ctx, p.accent, p.accent, 12, 0) : null);
+            tabVoice.setTextColor(!isModel ? p.onAccent : p.textSecondary);
+
+            body.removeAllViews();
+            if (isModel) {
+                if (models == null || models.isEmpty()) {
+                    addMutedEmptyHint(ctx, body, "Open from Customize menu to switch Gemini models.");
+                } else {
+                    for (final String m : models) {
+                        if (m == null || m.isEmpty()) continue;
+                        boolean sel = m.equals(activeModel);
+                        addStyledOptionCard(ctx, body, R.drawable.ic_spark_pro,
+                                sel ? String.format("#%06X", 0xFFFFFF & LiyaThemeManager.alpha(p.success, 70)) : null,
+                                m + (sel ? "  ✓" : ""), sel ? "Active model" : "Tap to select",
+                                v -> { if (listener != null) listener.onModelSelected(m); dialog.dismiss(); });
+                    }
+                }
+            } else {
+                String[] voices = {"Aoede", "Despina", "Achernar", "Sulafat", "Leda", "Kore", "Zephyr", "Puck", "Orus"};
+                String[] descs = {
+                        "Sweet, melodic & natural", "Warm & expressive", "Soft & soothing",
+                        "Warm & affectionate", "Youthful & lively", "Clear & vibrant",
+                        "Bright & friendly", "Playful & upbeat", "Deep & calm"
+                };
+                for (int i = 0; i < voices.length; i++) {
+                    final String vn = voices[i];
+                    boolean sel = vn.equals(liveVoiceName);
+                    addStyledOptionCard(ctx, body, R.drawable.ic_waveform, null,
+                            vn + (sel ? "  ✓" : ""), descs[i],
+                            v -> { if (listener != null) listener.onVoiceSelected(vn); dialog.dismiss(); });
+                }
+            }
         };
-        final String[] voiceDescs = new String[]{
-                "Sweet, melodic & natural (Recommended)",
-                "Warm, expressive & natural",
-                "Soft, gentle & soothing",
-                "Warm & affectionate",
-                "Youthful & lively",
-                "Clear & vibrant",
-                "Bright & friendly",
-                "Playful & upbeat",
-                "Deep & calm"
-        };
-        CosmicDialogRef ref = inflateCosmicDialog(ctx, R.drawable.ic_waveform, "Select Live Voice", "Choose your preferred live voice", null, "Cancel");
-        final Dialog dialog = ref.dialog;
-        for (int vi = 0; vi < voices.length; vi++) {
-            final String vName = voices[vi];
-            boolean selected = vName.equals(liveVoiceName);
-            addStyledOptionCard(ctx, ref.body, R.drawable.ic_waveform, selected ? "#0F3328" : "#111F35",
-                    vName + (selected ? " (Active)" : ""), voiceDescs[vi], new View.OnClickListener() {
-                        @Override public void onClick(View v) {
-                            if (listener != null) listener.onVoiceSelected(vName);
-                            dialog.dismiss();
-                        }
-                    });
-        }
-        ref.cancelBtn.setOnClickListener(new View.OnClickListener() {
-            @Override public void onClick(View v) { dialog.dismiss(); }
-        });
+
+        tabModel.setOnClickListener(v -> { curTab[0] = 0; renderTab[0].run(); });
+        tabVoice.setOnClickListener(v -> { curTab[0] = 1; renderTab[0].run(); });
+        renderTab[0].run();
+
+        TextView closeBtn = makeActionPill(ctx, p, "Done", p.surfaceElevated, p.textPrimary, true);
+        LinearLayout.LayoutParams clLp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(ctx, 48));
+        clLp.topMargin = dp(ctx, 10);
+        closeBtn.setOnClickListener(v -> dialog.dismiss());
+        card.addView(closeBtn, clLp);
+
         dialog.show();
     }
 
+    // -------------------------------------------------------------------------
+    // STYLE G: FULL-SCREEN SETTINGS DELEGATE
+    // -------------------------------------------------------------------------
     public static void showSettingsDialog(final Context ctx, String infoText, String ownerPhone, String ownerTelegram,
                                           boolean hasOverlayPerm, int cachedCount, String cachedReadableSize,
                                           final SettingsListener listener) {
-        // Parse Name, Email, Model & Voice cleanly from infoText (preserves existing SplashActivity signature)
-        String userName = "Liya User";
-        String userEmail = "";
-        String modelName = "";
-        String voiceName = "";
-        String parsedRole = "";
-        if (infoText != null) {
-            String[] lines = infoText.split("\\n");
-            for (String rawLine : lines) {
-                String line = rawLine.trim();
-                if (line.startsWith("Name:")) {
-                    String n = line.substring(5).trim();
-                    if (!n.isEmpty()) userName = n;
-                } else if (line.startsWith("Account:")) {
-                    userEmail = line.substring(8).trim();
-                } else if (line.startsWith("Role:")) {
-                    parsedRole = line.substring(5).trim();
-                } else if (line.startsWith("Model:")) {
-                    String rest = line.substring(6).trim();
-                    int dotIdx = rest.indexOf("•");
-                    if (dotIdx >= 0) {
-                        modelName = rest.substring(0, dotIdx).trim();
-                        String right = rest.substring(dotIdx + 1).trim();
-                        if (right.startsWith("Voice:")) voiceName = right.substring(6).trim();
-                        else voiceName = right;
-                    } else {
-                        modelName = rest;
-                    }
-                }
-            }
-        }
-        String initial = userName.isEmpty() ? "U" : userName.substring(0, 1).toUpperCase(Locale.ROOT);
-        String normalizedEmail = userEmail.trim().toLowerCase(Locale.ROOT);
-        boolean isOwner = !parsedRole.isEmpty()
-                ? "OWNER".equalsIgnoreCase(parsedRole)
-                : "tsayem439@gmail.com".equals(normalizedEmail);
-
-        // Root bottom-sheet surface
-        LinearLayout sheet = new LinearLayout(ctx);
-        sheet.setOrientation(LinearLayout.VERTICAL);
-        GradientDrawable sheetBg = new GradientDrawable();
-        sheetBg.setColor(Color.parseColor("#0B1220"));
-        sheetBg.setCornerRadii(new float[]{
-                dp(ctx, 28), dp(ctx, 28),
-                dp(ctx, 28), dp(ctx, 28),
-                0f, 0f, 0f, 0f
-        });
-        sheetBg.setStroke(dp(ctx, 1), Color.parseColor("#1E2E46"));
-        sheet.setBackground(sheetBg);
-        sheet.setPadding(dp(ctx, 16), dp(ctx, 10), dp(ctx, 16), dp(ctx, 18));
-
-        final Dialog dialog = buildBottomSheetDialog(ctx, sheet, true);
-
-        // Drag handle pill
-        View handle = new View(ctx);
-        GradientDrawable handleBg = new GradientDrawable();
-        handleBg.setColor(Color.parseColor("#334155"));
-        handleBg.setCornerRadius(dp(ctx, 4));
-        handle.setBackground(handleBg);
-        LinearLayout.LayoutParams handleLp = new LinearLayout.LayoutParams(dp(ctx, 40), dp(ctx, 4));
-        handleLp.gravity = Gravity.CENTER_HORIZONTAL;
-        handleLp.bottomMargin = dp(ctx, 14);
-        sheet.addView(handle, handleLp);
-
-        // Header row with title & circular close button
-        LinearLayout header = new LinearLayout(ctx);
-        header.setOrientation(LinearLayout.HORIZONTAL);
-        header.setGravity(Gravity.CENTER_VERTICAL);
-        header.setPadding(dp(ctx, 4), 0, dp(ctx, 2), dp(ctx, 12));
-
-        LinearLayout titleCol = new LinearLayout(ctx);
-        titleCol.setOrientation(LinearLayout.VERTICAL);
-        titleCol.setLayoutParams(new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
-
-        TextView tvTitle = new TextView(ctx);
-        tvTitle.setText("Settings");
-        tvTitle.setTextColor(Color.parseColor("#F8FAFC"));
-        tvTitle.setTextSize(21f);
-        tvTitle.setTypeface(Typeface.DEFAULT_BOLD);
-        titleCol.addView(tvTitle);
-
-        TextView tvSub = new TextView(ctx);
-        tvSub.setText("Liya Baby control center");
-        tvSub.setTextColor(Color.parseColor("#64748B"));
-        tvSub.setTextSize(12.5f);
-        titleCol.addView(tvSub);
-        header.addView(titleCol);
-
-        TextView btnClose = new TextView(ctx);
-        btnClose.setText("✕");
-        btnClose.setTextColor(Color.parseColor("#94A3B8"));
-        btnClose.setTextSize(15f);
-        btnClose.setGravity(Gravity.CENTER);
-        btnClose.setBackground(makePressDrawable(ctx, "#162235", "#243652", dp(ctx, 18), false));
-        LinearLayout.LayoutParams closeLp = new LinearLayout.LayoutParams(dp(ctx, 36), dp(ctx, 36));
-        btnClose.setLayoutParams(closeLp);
-        btnClose.setOnClickListener(new View.OnClickListener() {
-            @Override public void onClick(View v) { dialog.dismiss(); }
-        });
-        header.addView(btnClose);
-        sheet.addView(header);
-
-        // Scrollable content limited to ~72% screen height so nothing clips awkwardly
-        ScrollView scroll = new ScrollView(ctx);
-        scroll.setVerticalScrollBarEnabled(false);
-        scroll.setOverScrollMode(View.OVER_SCROLL_NEVER);
-        int maxH = Math.round(ctx.getResources().getDisplayMetrics().heightPixels * 0.72f);
-        LinearLayout.LayoutParams scrollLp = new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        sheet.addView(scroll, scrollLp);
-        // Cap height cleanly via a max-height pass after attach
-        scroll.setLayoutParams(new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, Math.min(maxH, dp(ctx, 560))));
-
-        LinearLayout content = new LinearLayout(ctx);
-        content.setOrientation(LinearLayout.VERTICAL);
-        content.setPadding(0, dp(ctx, 2), 0, dp(ctx, 6));
-        scroll.addView(content);
-
-        // 1. PROFILE HERO CARD (tappable -> Account & Switch Email)
-        LinearLayout hero = new LinearLayout(ctx);
-        hero.setOrientation(LinearLayout.VERTICAL);
-        hero.setBackground(makePressDrawable(ctx, "#111D30", "#1E304B", dp(ctx, 20), true));
-        hero.setPadding(dp(ctx, 14), dp(ctx, 14), dp(ctx, 14), dp(ctx, 12));
-        hero.setOnClickListener(new View.OnClickListener() {
-            @Override public void onClick(View v) { dialog.dismiss(); if (listener != null) listener.onOpenAccountCard(); }
-        });
-
-        LinearLayout heroTop = new LinearLayout(ctx);
-        heroTop.setOrientation(LinearLayout.HORIZONTAL);
-        heroTop.setGravity(Gravity.CENTER_VERTICAL);
-
-        TextView avatar = new TextView(ctx);
-        avatar.setText(initial);
-        avatar.setTextColor(Color.WHITE);
-        avatar.setTextSize(19f);
-        avatar.setTypeface(Typeface.DEFAULT_BOLD);
-        avatar.setGravity(Gravity.CENTER);
-        GradientDrawable avatarBg = new GradientDrawable(
-                GradientDrawable.Orientation.TL_BR,
-                isOwner
-                        ? new int[]{Color.parseColor("#0EA5E9"), Color.parseColor("#6366F1")}
-                        : new int[]{Color.parseColor("#14B8A6"), Color.parseColor("#2563EB")}
-        );
-        avatarBg.setShape(GradientDrawable.OVAL);
-        avatar.setBackground(avatarBg);
-        LinearLayout.LayoutParams avLp = new LinearLayout.LayoutParams(dp(ctx, 46), dp(ctx, 46));
-        avLp.rightMargin = dp(ctx, 12);
-        heroTop.addView(avatar, avLp);
-
-        LinearLayout nameCol = new LinearLayout(ctx);
-        nameCol.setOrientation(LinearLayout.VERTICAL);
-        nameCol.setLayoutParams(new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
-
-        LinearLayout nameRow = new LinearLayout(ctx);
-        nameRow.setOrientation(LinearLayout.HORIZONTAL);
-        nameRow.setGravity(Gravity.CENTER_VERTICAL);
-
-        TextView tvName = new TextView(ctx);
-        tvName.setText(userName);
-        tvName.setTextColor(Color.parseColor("#F8FAFC"));
-        tvName.setTextSize(15.5f);
-        tvName.setTypeface(Typeface.DEFAULT_BOLD);
-        tvName.setSingleLine(true);
-        tvName.setEllipsize(TextUtils.TruncateAt.END);
-        nameRow.addView(tvName);
-
-        if (isOwner) {
-            TextView ownerTag = new TextView(ctx);
-            ownerTag.setText("OWNER");
-            ownerTag.setTextColor(Color.parseColor("#38BDF8"));
-            ownerTag.setTextSize(9.5f);
-            ownerTag.setTypeface(Typeface.DEFAULT_BOLD);
-            ownerTag.setPadding(dp(ctx, 6), dp(ctx, 2), dp(ctx, 6), dp(ctx, 2));
-            GradientDrawable tagBg = new GradientDrawable();
-            tagBg.setColor(Color.parseColor("#152C48"));
-            tagBg.setCornerRadius(dp(ctx, 6));
-            ownerTag.setBackground(tagBg);
-            LinearLayout.LayoutParams tLp = new LinearLayout.LayoutParams(
-                    ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-            tLp.leftMargin = dp(ctx, 8);
-            nameRow.addView(ownerTag, tLp);
-        }
-        nameCol.addView(nameRow);
-
-        if (!userEmail.isEmpty()) {
-            TextView tvEmail = new TextView(ctx);
-            tvEmail.setText(userEmail);
-            tvEmail.setTextColor(Color.parseColor("#94A3B8"));
-            tvEmail.setTextSize(12f);
-            tvEmail.setSingleLine(true);
-            tvEmail.setEllipsize(TextUtils.TruncateAt.END);
-            nameCol.addView(tvEmail);
-        }
-        heroTop.addView(nameCol);
-
-        TextView heroChev = new TextView(ctx);
-        heroChev.setText("›");
-        heroChev.setTextColor(Color.parseColor("#64748B"));
-        heroChev.setTextSize(22f);
-        heroChev.setPadding(dp(ctx, 6), 0, dp(ctx, 2), 0);
-        heroTop.addView(heroChev);
-        hero.addView(heroTop);
-
-        if (!modelName.isEmpty() || !voiceName.isEmpty()) {
-            View heroDiv = new View(ctx);
-            heroDiv.setBackgroundColor(Color.parseColor("#1C2C45"));
-            LinearLayout.LayoutParams hdLp = new LinearLayout.LayoutParams(
-                    ViewGroup.LayoutParams.MATCH_PARENT, dp(ctx, 1));
-            hdLp.topMargin = dp(ctx, 11);
-            hdLp.bottomMargin = dp(ctx, 9);
-            hero.addView(heroDiv, hdLp);
-
-            LinearLayout chipsRow = new LinearLayout(ctx);
-            chipsRow.setOrientation(LinearLayout.HORIZONTAL);
-            if (!modelName.isEmpty()) {
-                chipsRow.addView(buildSettingsMetaChip(ctx, "MODEL", modelName, "#38BDF8"));
-            }
-            if (!voiceName.isEmpty()) {
-                View gap = new View(ctx);
-                chipsRow.addView(gap, new LinearLayout.LayoutParams(dp(ctx, 8), 1));
-                chipsRow.addView(buildSettingsMetaChip(ctx, "VOICE", voiceName, "#A78BFA"));
-            }
-            hero.addView(chipsRow);
-        }
-
-        LinearLayout.LayoutParams heroLp = new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        heroLp.bottomMargin = dp(ctx, 16);
-        content.addView(hero, heroLp);
-
-        // 2. SECTION: SYSTEM CONTROL (with live ON/OFF status badges!)
-        boolean accEnabled = false;
-        boolean notifEnabled = false;
-        try { accEnabled = LiyaAccessibilityService.isServiceEnabled(ctx); } catch (Exception ignored) {}
-        try { notifEnabled = LiyaNotificationListenerService.isServiceEnabled(ctx); } catch (Exception ignored) {}
-
-        addSettingsSectionHeader(ctx, content, "PHONE & LIVE CONTROL");
-        LinearLayout grpControl = createSettingsGroup(ctx);
-        addSettingsGroupRow(ctx, grpControl, R.drawable.ic_sliders, "#122B3F", "#38BDF8",
-                "Accessibility Full Control",
-                accEnabled ? "Screen tap, scroll & auto-send active" : "Tap to enable full hands-free control",
-                accEnabled ? "ON" : "OFF", accEnabled, true,
-                new View.OnClickListener() {
-                    @Override public void onClick(View v) {
-                        dialog.dismiss();
-                        LiyaAccessibilityService.openAccessibilitySettings(ctx);
-                    }
-                });
-        addSettingsGroupRow(ctx, grpControl, R.drawable.ic_inbox_pro, "#13293A", "#22D3EE",
-                "Notification Reader & Reply",
-                notifEnabled ? "Reading & direct reply enabled" : "Tap to enable Notification Access",
-                notifEnabled ? "ON" : "OFF", notifEnabled, true,
-                new View.OnClickListener() {
-                    @Override public void onClick(View v) {
-                        dialog.dismiss();
-                        LiyaNotificationListenerService.openNotificationListenerSettings(ctx);
-                    }
-                });
-        addSettingsGroupRow(ctx, grpControl, R.drawable.ic_orb_pro, "#102C26", "#34D399",
-                "Live Background Orb",
-                hasOverlayPerm ? "Floats over apps during Live mode" : "Tap to enable Draw Over Apps",
-                hasOverlayPerm ? "ON" : "OFF", hasOverlayPerm, false,
-                new View.OnClickListener() {
-                    @Override public void onClick(View v) { dialog.dismiss(); if (listener != null) listener.onFloatingOrbClick(); }
-                });
-        content.addView(grpControl);
-
-        // 3. SECTION: WORKSPACE & TOOLS
-        addSettingsSectionHeader(ctx, content, "WORKSPACE & TOOLS");
-        LinearLayout grpTools = createSettingsGroup(ctx);
-        addSettingsGroupRow(ctx, grpTools, R.drawable.ic_folder_modern, "#10283E", "#60A5FA",
-                "NexFile Hub",
-                "File manager, media player & safe folder",
-                null, false, true,
-                new View.OnClickListener() {
-                    @Override public void onClick(View v) { dialog.dismiss(); if (listener != null) listener.onOpenNexFileHub(); }
-                });
-        addSettingsGroupRow(ctx, grpTools, R.drawable.ic_safe_folder, "#231E3E", "#A78BFA",
-                "App Permissions",
-                "Storage, mic, SMS, contacts & calls",
-                null, false, true,
-                new View.OnClickListener() {
-                    @Override public void onClick(View v) { dialog.dismiss(); if (listener != null) listener.onRequestPermissions(); }
-                });
-        addSettingsGroupRow(ctx, grpTools, R.drawable.ic_key_pro, "#102E27", "#2DD4BF",
-                "My Gemini API Key",
-                "Use or update your personal API key",
-                null, false, false,
-                new View.OnClickListener() {
-                    @Override public void onClick(View v) { dialog.dismiss(); if (listener != null) listener.onOpenCustomApiKey(); }
-                });
-        content.addView(grpTools);
-
-        // 4. SECTION: ACCOUNT & STORAGE
-        addSettingsSectionHeader(ctx, content, "ACCOUNT & STORAGE");
-        LinearLayout grpAccount = createSettingsGroup(ctx);
-        addSettingsGroupRow(ctx, grpAccount, R.drawable.ic_user_pro, "#142642", "#60A5FA",
-                "Account & Switch Email",
-                "Manage signed-in profile & sign out",
-                null, false, true,
-                new View.OnClickListener() {
-                    @Override public void onClick(View v) { dialog.dismiss(); if (listener != null) listener.onOpenAccountCard(); }
-                });
-        addSettingsGroupRow(ctx, grpAccount, R.drawable.ic_trash_pro, "#2E1924", "#FB7185",
-                "Local Image Cache",
-                cachedCount + " cached file(s) • Tap to clear",
-                cachedReadableSize, false, true,
-                new View.OnClickListener() {
-                    @Override public void onClick(View v) { dialog.dismiss(); if (listener != null) listener.onClearLocalCache(); }
-                });
-        addSettingsGroupRow(ctx, grpAccount, R.drawable.ic_phone_pro, "#102B2E", "#38BDF8",
-                "Contact Developer",
-                ownerPhone + " • " + ownerTelegram,
-                null, false, false,
-                new View.OnClickListener() {
-                    @Override public void onClick(View v) { dialog.dismiss(); if (listener != null) listener.onContactSayem(); }
-                });
-        content.addView(grpAccount);
-
-        // Subtle footer caption
-        TextView footer = new TextView(ctx);
-        footer.setText("Liya Baby  •  com.ai.app.my");
-        footer.setTextColor(Color.parseColor("#475569"));
-        footer.setTextSize(11f);
-        footer.setGravity(Gravity.CENTER);
-        LinearLayout.LayoutParams fLp = new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        fLp.topMargin = dp(ctx, 14);
-        fLp.bottomMargin = dp(ctx, 4);
-        content.addView(footer, fLp);
-
-        dialog.show();
+        LiyaSettingsPage.show(ctx, infoText, ownerPhone, ownerTelegram, hasOverlayPerm, cachedCount, cachedReadableSize, listener);
     }
 
-    private static View buildSettingsMetaChip(Context ctx, String label, String value, String accentHex) {
-        LinearLayout chip = new LinearLayout(ctx);
-        chip.setOrientation(LinearLayout.HORIZONTAL);
-        chip.setGravity(Gravity.CENTER_VERTICAL);
-        chip.setPadding(dp(ctx, 9), dp(ctx, 5), dp(ctx, 9), dp(ctx, 5));
-        GradientDrawable bg = new GradientDrawable();
-        bg.setColor(Color.parseColor("#0B1424"));
-        bg.setCornerRadius(dp(ctx, 9));
-        bg.setStroke(dp(ctx, 1), Color.parseColor("#1D2D46"));
-        chip.setBackground(bg);
-
-        TextView tvL = new TextView(ctx);
-        tvL.setText(label + " ");
-        tvL.setTextColor(Color.parseColor(accentHex));
-        tvL.setTextSize(10f);
-        tvL.setTypeface(Typeface.DEFAULT_BOLD);
-        chip.addView(tvL);
-
-        TextView tvV = new TextView(ctx);
-        tvV.setText(value);
-        tvV.setTextColor(Color.parseColor("#E2E8F0"));
-        tvV.setTextSize(11f);
-        tvV.setSingleLine(true);
-        tvV.setEllipsize(TextUtils.TruncateAt.END);
-        chip.addView(tvV);
-
-        return chip;
-    }
-
-    private static void addSettingsSectionHeader(Context ctx, LinearLayout parent, String text) {
-        TextView tv = new TextView(ctx);
-        tv.setText(text);
-        tv.setTextColor(Color.parseColor("#64748B"));
-        tv.setTextSize(11f);
-        tv.setTypeface(Typeface.DEFAULT_BOLD);
-        if (Build.VERSION.SDK_INT >= 21) tv.setLetterSpacing(0.08f);
-        tv.setPadding(dp(ctx, 6), dp(ctx, 2), dp(ctx, 6), dp(ctx, 7));
-        parent.addView(tv);
-    }
-
-    private static LinearLayout createSettingsGroup(Context ctx) {
-        LinearLayout group = new LinearLayout(ctx);
-        group.setOrientation(LinearLayout.VERTICAL);
-        GradientDrawable bg = new GradientDrawable();
-        bg.setColor(Color.parseColor("#111C2E"));
-        bg.setCornerRadius(dp(ctx, 18));
-        bg.setStroke(dp(ctx, 1), Color.parseColor("#1C2B42"));
-        group.setBackground(bg);
-        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        lp.bottomMargin = dp(ctx, 15);
-        group.setLayoutParams(lp);
-        return group;
-    }
-
-    private static void addSettingsGroupRow(Context ctx, LinearLayout group,
-                                            int iconRes, String iconBgHex, String iconTintHex,
-                                            String title, String subtitle,
-                                            @Nullable String trailingBadge, boolean badgePositive,
-                                            boolean showDivider,
-                                            View.OnClickListener clickListener) {
-        LinearLayout row = new LinearLayout(ctx);
-        row.setOrientation(LinearLayout.HORIZONTAL);
-        row.setGravity(Gravity.CENTER_VERTICAL);
-        row.setPadding(dp(ctx, 13), dp(ctx, 12), dp(ctx, 12), dp(ctx, 12));
-        row.setClickable(true);
-        row.setFocusable(true);
-        if (Build.VERSION.SDK_INT >= 21) {
-            row.setBackground(new RippleDrawable(
-                    ColorStateList.valueOf(Color.parseColor("#2238BDF8")),
-                    null,
-                    null
-            ));
-        }
-        row.setOnClickListener(clickListener);
-
-        FrameLayout iconBox = new FrameLayout(ctx);
-        GradientDrawable iconBg = new GradientDrawable();
-        iconBg.setColor(Color.parseColor(iconBgHex));
-        iconBg.setCornerRadius(dp(ctx, 11));
-        iconBox.setBackground(iconBg);
-        ImageView iv = new ImageView(ctx);
-        iv.setImageResource(iconRes);
-        iv.setColorFilter(Color.parseColor(iconTintHex));
-        FrameLayout.LayoutParams ivLp = new FrameLayout.LayoutParams(dp(ctx, 19), dp(ctx, 19), Gravity.CENTER);
-        iconBox.addView(iv, ivLp);
-        LinearLayout.LayoutParams ibLp = new LinearLayout.LayoutParams(dp(ctx, 36), dp(ctx, 36));
-        ibLp.rightMargin = dp(ctx, 12);
-        row.addView(iconBox, ibLp);
-
-        LinearLayout textCol = new LinearLayout(ctx);
-        textCol.setOrientation(LinearLayout.VERTICAL);
-        textCol.setLayoutParams(new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+    // -------------------------------------------------------------------------
+    // STYLE H: COMPACT SIDE-BY-SIDE CONTEXT MENUS
+    // -------------------------------------------------------------------------
+    public static void showChatOptionsDialog(final Context ctx, final String title, int msgCount, final ChatActionListener listener) {
+        LiyaThemeManager.Palette p = LiyaThemeManager.getPalette(ctx);
+        LinearLayout card = new LinearLayout(ctx);
+        card.setOrientation(LinearLayout.VERTICAL);
+        card.setBackground(LiyaThemeManager.roundedCard(ctx, p.surface, p.stroke, 22, 1));
+        card.setPadding(dp(ctx, 16), dp(ctx, 16), dp(ctx, 16), dp(ctx, 14));
 
         TextView tvTitle = new TextView(ctx);
         tvTitle.setText(title);
-        tvTitle.setTextColor(Color.parseColor("#F1F5F9"));
-        tvTitle.setTextSize(14.5f);
+        tvTitle.setTextColor(p.textPrimary);
+        tvTitle.setTextSize(16f);
         tvTitle.setTypeface(Typeface.DEFAULT_BOLD);
-        tvTitle.setSingleLine(true);
+        tvTitle.setMaxLines(1);
         tvTitle.setEllipsize(TextUtils.TruncateAt.END);
-        textCol.addView(tvTitle);
+        card.addView(tvTitle);
 
         TextView tvSub = new TextView(ctx);
-        tvSub.setText(subtitle);
-        tvSub.setTextColor(Color.parseColor("#8296B0"));
-        tvSub.setTextSize(11.8f);
-        tvSub.setMaxLines(2);
-        tvSub.setEllipsize(TextUtils.TruncateAt.END);
-        LinearLayout.LayoutParams sLp = new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        sLp.topMargin = dp(ctx, 1);
-        textCol.addView(tvSub, sLp);
-        row.addView(textCol);
+        tvSub.setText(msgCount + " messages");
+        tvSub.setTextColor(p.textSecondary);
+        tvSub.setTextSize(12f);
+        LinearLayout.LayoutParams sLp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        sLp.bottomMargin = dp(ctx, 14);
+        card.addView(tvSub, sLp);
 
-        if (trailingBadge != null && !trailingBadge.isEmpty()) {
-            TextView badge = new TextView(ctx);
-            badge.setText(trailingBadge);
-            badge.setTextSize(10.5f);
-            badge.setTypeface(Typeface.DEFAULT_BOLD);
-            boolean isOnOff = "ON".equals(trailingBadge) || "OFF".equals(trailingBadge);
-            if (isOnOff) {
-                badge.setTextColor(Color.parseColor(badgePositive ? "#34D399" : "#FBBF24"));
-                GradientDrawable bBg = new GradientDrawable();
-                bBg.setColor(Color.parseColor(badgePositive ? "#0D2F27" : "#2D2310"));
-                bBg.setCornerRadius(dp(ctx, 7));
-                badge.setBackground(bBg);
-                badge.setPadding(dp(ctx, 8), dp(ctx, 3), dp(ctx, 8), dp(ctx, 3));
-            } else {
-                badge.setTextColor(Color.parseColor("#94A3B8"));
-                badge.setPadding(dp(ctx, 4), 0, dp(ctx, 4), 0);
-            }
-            LinearLayout.LayoutParams bLp = new LinearLayout.LayoutParams(
-                    ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-            bLp.leftMargin = dp(ctx, 6);
-            row.addView(badge, bLp);
-        }
+        LinearLayout row = new LinearLayout(ctx);
+        row.setOrientation(LinearLayout.HORIZONTAL);
+        final Dialog dialog = buildCenterCardDialog(ctx, card, true);
 
-        TextView chev = new TextView(ctx);
-        chev.setText("›");
-        chev.setTextColor(Color.parseColor("#475569"));
-        chev.setTextSize(20f);
-        chev.setPadding(dp(ctx, 6), 0, dp(ctx, 2), 0);
-        row.addView(chev);
-
-        group.addView(row);
-
-        if (showDivider) {
-            View div = new View(ctx);
-            div.setBackgroundColor(Color.parseColor("#1A293F"));
-            LinearLayout.LayoutParams dLp = new LinearLayout.LayoutParams(
-                    ViewGroup.LayoutParams.MATCH_PARENT, dp(ctx, 1));
-            dLp.leftMargin = dp(ctx, 61);
-            group.addView(div, dLp);
-        }
-    }
-
-    private static android.graphics.drawable.Drawable makePressDrawable(Context ctx, String fillHex, String strokeHex, int radiusPx, boolean hasStroke) {
-        GradientDrawable base = new GradientDrawable();
-        base.setColor(Color.parseColor(fillHex));
-        base.setCornerRadius(radiusPx);
-        if (hasStroke) base.setStroke(dp(ctx, 1), Color.parseColor(strokeHex));
-        if (Build.VERSION.SDK_INT >= 21) {
-            return new RippleDrawable(ColorStateList.valueOf(Color.parseColor("#2638BDF8")), base, null);
-        }
-        return base;
-    }
-
-    public static void showChatOptionsDialog(final Context ctx, final String title, int msgCount, final ChatActionListener listener) {
-        CosmicDialogRef ref = inflateCosmicDialog(ctx, R.drawable.ic_edit_pro, title, msgCount + " messages", null, "Cancel");
-        final Dialog dialog = ref.dialog;
-        addStyledOptionCard(ctx, ref.body, R.drawable.ic_edit_pro, "#102438", "Rename Chat", "Change conversation title", new View.OnClickListener() {
-            @Override public void onClick(View v) { dialog.dismiss(); showRenameChatDialog(ctx, title, listener); }
-        });
-        addStyledOptionCard(ctx, ref.body, R.drawable.ic_trash_pro, "#2B141A", "Delete Chat", "Delete permanently", new View.OnClickListener() {
-            @Override public void onClick(View v) { dialog.dismiss(); confirmDeleteChat(ctx, title, listener); }
-        });
-        ref.cancelBtn.setOnClickListener(new View.OnClickListener() {
-            @Override public void onClick(View v) { dialog.dismiss(); }
-        });
+        row.addView(buildTileButton(ctx, p, R.drawable.ic_edit_pro, "Rename", p.accent,
+                v -> { dialog.dismiss(); showRenameChatDialog(ctx, title, listener); }), tileLp(ctx, 0));
+        row.addView(buildTileButton(ctx, p, R.drawable.ic_trash_pro, "Delete", p.danger,
+                v -> { dialog.dismiss(); confirmDeleteChat(ctx, title, listener); }), tileLp(ctx, 10));
+        card.addView(row);
         dialog.show();
     }
 
@@ -1196,85 +1188,89 @@ public class LiyaDialogsHelper {
         et.setText(oldTitle);
         ref.body.addView(et);
         ref.primaryBtn.setVisibility(View.VISIBLE);
-        ref.primaryBtn.setText("Save Name");
+        ref.primaryBtn.setText("Save");
         final Dialog dialog = ref.dialog;
-        ref.primaryBtn.setOnClickListener(new View.OnClickListener() {
-            @Override public void onClick(View v) {
-                String n = et.getText().toString().trim();
-                if (!n.isEmpty() && listener != null) {
-                    listener.onRename(n);
-                    dialog.dismiss();
-                }
+        ref.primaryBtn.setOnClickListener(v -> {
+            String n = et.getText().toString().trim();
+            if (!n.isEmpty() && listener != null) {
+                listener.onRename(n);
+                dialog.dismiss();
             }
         });
-        ref.cancelBtn.setOnClickListener(new View.OnClickListener() {
-            @Override public void onClick(View v) { dialog.dismiss(); }
-        });
+        ref.cancelBtn.setOnClickListener(v -> dialog.dismiss());
         dialog.show();
     }
 
     public static void confirmDeleteChat(Context ctx, String title, final ChatActionListener listener) {
-        CosmicDialogRef ref = inflateCosmicDialog(ctx, R.drawable.ic_trash_pro, "Delete Chat?", "This conversation will be permanently deleted", "\"" + title + "\"", "Cancel");
+        LiyaThemeManager.Palette p = LiyaThemeManager.getPalette(ctx);
+        CosmicDialogRef ref = inflateCosmicDialog(ctx, R.drawable.ic_trash_pro, "Delete Chat?", "This cannot be undone", "\"" + title + "\"", "Cancel");
         final Dialog dialog = ref.dialog;
-        addStyledOptionCard(ctx, ref.body, R.drawable.ic_trash_pro, "#33141B", "Yes, Delete", "Chat history and cached images will be removed", new View.OnClickListener() {
-            @Override public void onClick(View v) {
-                dialog.dismiss();
-                if (listener != null) listener.onConfirmDelete();
-            }
+        ref.primaryBtn.setVisibility(View.VISIBLE);
+        ref.primaryBtn.setText("Delete");
+        ref.primaryBtn.setBackground(makePress(ctx, p.danger, p.danger, 14, false, p.ripple));
+        ref.primaryBtn.setTextColor(Color.WHITE);
+        ref.primaryBtn.setOnClickListener(v -> {
+            dialog.dismiss();
+            if (listener != null) listener.onConfirmDelete();
         });
-        ref.cancelBtn.setOnClickListener(new View.OnClickListener() {
-            @Override public void onClick(View v) { dialog.dismiss(); }
-        });
+        ref.cancelBtn.setOnClickListener(v -> dialog.dismiss());
         dialog.show();
     }
 
     public static void showUserMessageOptionsDialog(final Context ctx, final String msgText, final UserMsgActionListener listener) {
-        CosmicDialogRef ref = inflateCosmicDialog(ctx, R.drawable.ic_edit_pro, "Message Actions", "Copy or edit this message", msgText, "Cancel");
-        final Dialog dialog = ref.dialog;
-        addStyledOptionCard(ctx, ref.body, R.drawable.ic_spark_pro, "#102438", "Copy Message", "Copy to clipboard", new View.OnClickListener() {
-            @Override public void onClick(View v) {
-                dialog.dismiss();
-                copyTextSafe(ctx, "LiyaBaby", msgText);
-                Toast.makeText(ctx, "Copied!", Toast.LENGTH_SHORT).show();
-            }
-        });
-        addStyledOptionCard(ctx, ref.body, R.drawable.ic_edit_pro, "#102822", "Edit in Prompt Box", "Edit and resend", new View.OnClickListener() {
-            @Override public void onClick(View v) {
-                dialog.dismiss();
-                if (listener != null) listener.onEditInPrompt(msgText);
-            }
-        });
-        ref.cancelBtn.setOnClickListener(new View.OnClickListener() {
-            @Override public void onClick(View v) { dialog.dismiss(); }
-        });
+        LiyaThemeManager.Palette p = LiyaThemeManager.getPalette(ctx);
+        LinearLayout card = new LinearLayout(ctx);
+        card.setOrientation(LinearLayout.VERTICAL);
+        card.setBackground(LiyaThemeManager.roundedCard(ctx, p.surface, p.stroke, 22, 1));
+        card.setPadding(dp(ctx, 16), dp(ctx, 16), dp(ctx, 16), dp(ctx, 14));
+
+        TextView preview = new TextView(ctx);
+        preview.setText(msgText);
+        preview.setTextColor(p.textSecondary);
+        preview.setTextSize(12.5f);
+        preview.setMaxLines(2);
+        preview.setEllipsize(TextUtils.TruncateAt.END);
+        preview.setPadding(dp(ctx, 10), dp(ctx, 8), dp(ctx, 10), dp(ctx, 8));
+        preview.setBackground(LiyaThemeManager.roundedCard(ctx, p.surfaceElevated, p.stroke, 12, 1));
+        LinearLayout.LayoutParams pvLp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        pvLp.bottomMargin = dp(ctx, 12);
+        card.addView(preview, pvLp);
+
+        LinearLayout row = new LinearLayout(ctx);
+        row.setOrientation(LinearLayout.HORIZONTAL);
+        final Dialog dialog = buildCenterCardDialog(ctx, card, true);
+
+        row.addView(buildTileButton(ctx, p, R.drawable.ic_spark_pro, "Copy", p.accent,
+                v -> {
+                    dialog.dismiss();
+                    copyTextSafe(ctx, "LiyaBaby", msgText);
+                    Toast.makeText(ctx, "Copied!", Toast.LENGTH_SHORT).show();
+                }), tileLp(ctx, 0));
+        row.addView(buildTileButton(ctx, p, R.drawable.ic_edit_pro, "Edit", p.success,
+                v -> {
+                    dialog.dismiss();
+                    if (listener != null) listener.onEditInPrompt(msgText);
+                }), tileLp(ctx, 10));
+        card.addView(row);
         dialog.show();
     }
 
     public static void showAllFilesAccessDialog(Context ctx, final Runnable onGrant) {
         CosmicDialogRef ref = inflateCosmicDialog(
-                ctx,
-                R.drawable.ic_folder_modern,
+                ctx, R.drawable.ic_folder_modern,
                 "All Files Access Required",
-                "Grant storage permission for File Manager, Media & Safe Folder",
-                "Please allow All Files Access on the next screen so file browsing, downloads, rename, delete, and media features work properly.",
+                "Needed for File Manager, Media & Safe Folder",
+                "Allow All Files Access on the next screen so browsing, downloads, rename, delete, and media tools work smoothly.",
                 "Later"
         );
         final Dialog dlg = ref.dialog;
-        if (ref.cancelBtn != null) {
-            ref.cancelBtn.setOnClickListener(new View.OnClickListener() {
-                @Override public void onClick(View v) { dlg.dismiss(); }
-            });
-        }
-        if (ref.primaryBtn != null) {
-            ref.primaryBtn.setVisibility(View.VISIBLE);
-            ref.primaryBtn.setText("Allow");
-            ref.primaryBtn.setOnClickListener(new View.OnClickListener() {
-                @Override public void onClick(View v) {
-                    dlg.dismiss();
-                    if (onGrant != null) onGrant.run();
-                }
-            });
-        }
+        ref.cancelBtn.setOnClickListener(v -> dlg.dismiss());
+        ref.primaryBtn.setVisibility(View.VISIBLE);
+        ref.primaryBtn.setText("Allow");
+        ref.primaryBtn.setOnClickListener(v -> {
+            dlg.dismiss();
+            if (onGrant != null) onGrant.run();
+        });
         dlg.show();
     }
 }
